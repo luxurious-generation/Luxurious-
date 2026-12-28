@@ -1776,7 +1776,217 @@ function kirimPesan(chatId, text) {
 <!-- Fitur Tambahan -->
 <!-- -------------- LED SETTINGS BUTTON & MODAL (place just before 
 <!-- Fitur Tambahan -->
-<!--  ──  INSERT THIS BLOCK JUST BEFORE THE CLOSING </body> TAG  ──  -->
+<!--  ──  INSERT THIS BLOCK JUST BEFORE THE CLOSING 
+<!-- Fitur Tambahan -->
+<!-- ====  START – Self‑contained RGB & Background UI  ==== -->
+<div id="ambient-glow">
+  <div class="glow-side top"></div>
+  <div class="glow-side bottom"></div>
+  <div class="glow-side left"></div>
+  <div class="glow-side right"></div>
+</div>
+
+<div id="bg-overlay"></div>
+
+<!-- Settings panel – will be moved into the “Koleksi” tab by script -->
+<div id="rgb-settings-panel" class="rgb-panel hidden">
+  <h3>Pengaturan RGB</h3>
+
+  <label>Mode
+    <select id="rgb-mode">
+      <option value="off">Off</option>
+      <option value="pulse">Pulse</option>
+      <option value="aurora">Aurora</option>
+      <option value="prism">Prism</option>
+      <option value="goldwave">Gold Wave</option>
+      <option value="cyber">Cyber</option>
+    </select>
+  </label>
+
+  <label>Kecepatan
+    <input type="range" id="rgb-speed" min="0.5" max="5" step="0.1" value="1">
+  </label>
+
+  <label>Kecerahan
+    <input type="range" id="rgb-brightness" min="0" max="1" step="0.01" value="0.6">
+  </label>
+
+  <hr>
+
+  <h3>Latar Belakang Galeri</h3>
+
+  <label>Upload Foto
+    <input type="file" id="bg-upload" accept="image/*">
+  </label>
+
+  <label>Opasitas
+    <input type="range" id="bg-opacity" min="0" max="1" step="0.01" value="0.8">
+  </label>
+
+  <label>Blur (px)
+    <input type="range" id="bg-blur" min="0" max="20" step="1" value="5">
+  </label>
+</div>
+
+<style>
+/* ---------- 1. Remove the floating LED button ---------- */
+.led-button,
+.led-bar {               /* adapt if your page uses a different class */
+  display: none !important;
+}
+
+/* ---------- 2. Ambient glow frame (4 sides) ---------- */
+#ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.glow-side {
+  position: fixed;
+  background: var(--glow-color, #E2C08D);
+  filter: blur(30px);
+  opacity: var(--glow-brightness, 0.6);
+  animation: var(--glow-animation) var(--glow-speed, 2s) infinite;
+}
+.glow-side.top    { top: -20%; left:0; right:0; height:20%; }
+.glow-side.bottom { bottom:-20%; left:0; right:0; height:20%; }
+.glow-side.left   { top:0; bottom:0; left:-20%; width:20%; }
+.glow-side.right  { top:0; bottom:0; right:-20%; width:20%; }
+
+/* ---------- 3. Glow animations ---------- */
+@keyframes pulse {
+  0%,100% { opacity:0.3; filter:blur(20px); }
+  50%    { opacity:0.8; filter:blur(40px); }
+}
+@keyframes aurora {
+  0%   { transform:translateX(-30%) translateY(-30%) rotate(0deg); }
+  50%  { transform:translateX(30%) translateY(30%) rotate(180deg); }
+  100% { transform:translateX(-30%) translateY(-30%) rotate(360deg); }
+}
+@keyframes prism {
+  0%   { filter:hue-rotate(0deg) blur(25px); }
+  50%  { filter:hue-rotate(180deg) blur(35px); }
+  100% { filter:hue-rotate(360deg) blur(25px); }
+}
+@keyframes goldwave {
+  0%,100% { background:#E2C08D; }
+  50%    { background:#FFD700; }
+}
+@keyframes cyber {
+  0%   { background:#0ff; filter:blur(20px); }
+  50%  { background:#f0f; filter:blur(45px); }
+  100% { background:#0ff; filter:blur(20px); }
+}
+
+/* ---------- 4. Settings panel styling ---------- */
+#rgb-settings-panel {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 260px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: rgba(9,9,11,0.85);
+  color:#E2C08D;
+  padding:15px;
+  border-radius:8px;
+  box-shadow:0 0 15px rgba(0,0,0,0.6);
+  font-family:inherit;
+  z-index:10000;
+}
+#rgb-settings-panel h3 {
+  margin:0 0 .5em;
+  font-size:1.1em;
+  border-bottom:1px solid #E2C08D;
+  padding-bottom:.3em;
+}
+#rgb-settings-panel label {
+  display:block;
+  margin: .8em 0;
+  font-size:.9em;
+}
+#rgb-settings-panel input[type=range] {
+  width:100%;
+}
+
+/* hidden by default – script will toggle */
+#rgb-settings-panel.hidden { display:none; }
+
+/* ---------- 5. Background overlay ---------- */
+#bg-overlay {
+  position: fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  pointer-events:none;
+  z-index:-1;
+  opacity: var(--bg-opacity,0.8);
+  filter: blur(var(--bg-blur,5px));
+}
+</style>
+
+<script>
+(() => {
+  /* ---------- Helper: set CSS custom properties ---------- */
+  const setProp = (el, name, value) => el.style.setProperty(name, value);
+
+  /* ---------- 1. Ambient glow defaults ---------- */
+  const glow = document.getElementById('ambient-glow');
+  setProp(glow, '--glow-color', '#E2C08D');
+  setProp(glow, '--glow-brightness', 0.6);
+  setProp(glow, '--glow-speed', '2s');
+  setProp(glow, '--glow-animation', 'none');
+
+  /* ---------- 2. Mode handling ---------- */
+  const modeSelect = document.getElementById('rgb-mode');
+  const speedRange = document.getElementById('rgb-speed');
+  const brightRange = document.getElementById('rgb-brightness');
+
+  const applyMode = () => {
+    const mode = modeSelect.value;
+    const speed = speedRange.value + 's';
+    const bright = brightRange.value;
+
+    setProp(glow, '--glow-speed', speed);
+    setProp(glow, '--glow-brightness', bright);
+
+    switch (mode) {
+      case 'pulse':   setProp(glow, '--glow-animation', 'pulse'); break;
+      case 'aurora':  setProp(glow, '--glow-animation', 'aurora'); break;
+      case 'prism':   setProp(glow, '--glow-animation', 'prism'); break;
+      case 'goldwave':setProp(glow, '--glow-animation', 'goldwave'); break;
+      case 'cyber':   setProp(glow, '--glow-animation', 'cyber'); break;
+      default:        setProp(glow, '--glow-animation', 'none'); break;
+    }
+  };
+  modeSelect.addEventListener('change', applyMode);
+  speedRange.addEventListener('input', applyMode);
+  brightRange.addEventListener('input', applyMode);
+  applyMode();   // initialise
+
+  /* ---------- 3. Background image handling ---------- */
+  const bgOverlay = document.getElementById('bg-overlay');
+  const fileInput = document.getElementById('bg-upload');
+  const opacityRange = document.getElementById('bg-opacity');
+  const blurRange = document.getElementById('bg-blur');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      bgOverlay.style.backgroundImage = `url(${ev.target.result})`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const updateBgStyle = () => {
+    setProp(document.documentElement, '--bg-opacity', opacityRange.value);
+    setProp(document.documentElement, '--bg-blur', blurRange.value + 'px');
+  };
+  opacityRange.addEventListener
+</body> TAG  ──  -->
 <style>
 /* Force the LED bar to the required height, colour and neon glow */
 .led-bar{
@@ -1826,6 +2036,216 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <!--  ──  END OF INSERTED BLOCK  ──  -->
+
+<!-- Fitur Tambahan -->
+<!-- ====  START – Self‑contained RGB & Background UI  ==== -->
+<div id="ambient-glow">
+  <div class="glow-side top"></div>
+  <div class="glow-side bottom"></div>
+  <div class="glow-side left"></div>
+  <div class="glow-side right"></div>
+</div>
+
+<div id="bg-overlay"></div>
+
+<!-- Settings panel – will be moved into the “Koleksi” tab by script -->
+<div id="rgb-settings-panel" class="rgb-panel hidden">
+  <h3>Pengaturan RGB</h3>
+
+  <label>Mode
+    <select id="rgb-mode">
+      <option value="off">Off</option>
+      <option value="pulse">Pulse</option>
+      <option value="aurora">Aurora</option>
+      <option value="prism">Prism</option>
+      <option value="goldwave">Gold Wave</option>
+      <option value="cyber">Cyber</option>
+    </select>
+  </label>
+
+  <label>Kecepatan
+    <input type="range" id="rgb-speed" min="0.5" max="5" step="0.1" value="1">
+  </label>
+
+  <label>Kecerahan
+    <input type="range" id="rgb-brightness" min="0" max="1" step="0.01" value="0.6">
+  </label>
+
+  <hr>
+
+  <h3>Latar Belakang Galeri</h3>
+
+  <label>Upload Foto
+    <input type="file" id="bg-upload" accept="image/*">
+  </label>
+
+  <label>Opasitas
+    <input type="range" id="bg-opacity" min="0" max="1" step="0.01" value="0.8">
+  </label>
+
+  <label>Blur (px)
+    <input type="range" id="bg-blur" min="0" max="20" step="1" value="5">
+  </label>
+</div>
+
+<style>
+/* ---------- 1. Remove the floating LED button ---------- */
+.led-button,
+.led-bar {               /* adapt if your page uses a different class */
+  display: none !important;
+}
+
+/* ---------- 2. Ambient glow frame (4 sides) ---------- */
+#ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.glow-side {
+  position: fixed;
+  background: var(--glow-color, #E2C08D);
+  filter: blur(30px);
+  opacity: var(--glow-brightness, 0.6);
+  animation: var(--glow-animation) var(--glow-speed, 2s) infinite;
+}
+.glow-side.top    { top: -20%; left:0; right:0; height:20%; }
+.glow-side.bottom { bottom:-20%; left:0; right:0; height:20%; }
+.glow-side.left   { top:0; bottom:0; left:-20%; width:20%; }
+.glow-side.right  { top:0; bottom:0; right:-20%; width:20%; }
+
+/* ---------- 3. Glow animations ---------- */
+@keyframes pulse {
+  0%,100% { opacity:0.3; filter:blur(20px); }
+  50%    { opacity:0.8; filter:blur(40px); }
+}
+@keyframes aurora {
+  0%   { transform:translateX(-30%) translateY(-30%) rotate(0deg); }
+  50%  { transform:translateX(30%) translateY(30%) rotate(180deg); }
+  100% { transform:translateX(-30%) translateY(-30%) rotate(360deg); }
+}
+@keyframes prism {
+  0%   { filter:hue-rotate(0deg) blur(25px); }
+  50%  { filter:hue-rotate(180deg) blur(35px); }
+  100% { filter:hue-rotate(360deg) blur(25px); }
+}
+@keyframes goldwave {
+  0%,100% { background:#E2C08D; }
+  50%    { background:#FFD700; }
+}
+@keyframes cyber {
+  0%   { background:#0ff; filter:blur(20px); }
+  50%  { background:#f0f; filter:blur(45px); }
+  100% { background:#0ff; filter:blur(20px); }
+}
+
+/* ---------- 4. Settings panel styling ---------- */
+#rgb-settings-panel {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 260px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: rgba(9,9,11,0.85);
+  color:#E2C08D;
+  padding:15px;
+  border-radius:8px;
+  box-shadow:0 0 15px rgba(0,0,0,0.6);
+  font-family:inherit;
+  z-index:10000;
+}
+#rgb-settings-panel h3 {
+  margin:0 0 .5em;
+  font-size:1.1em;
+  border-bottom:1px solid #E2C08D;
+  padding-bottom:.3em;
+}
+#rgb-settings-panel label {
+  display:block;
+  margin: .8em 0;
+  font-size:.9em;
+}
+#rgb-settings-panel input[type=range] {
+  width:100%;
+}
+
+/* hidden by default – script will toggle */
+#rgb-settings-panel.hidden { display:none; }
+
+/* ---------- 5. Background overlay ---------- */
+#bg-overlay {
+  position: fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  pointer-events:none;
+  z-index:-1;
+  opacity: var(--bg-opacity,0.8);
+  filter: blur(var(--bg-blur,5px));
+}
+</style>
+
+<script>
+(() => {
+  /* ---------- Helper: set CSS custom properties ---------- */
+  const setProp = (el, name, value) => el.style.setProperty(name, value);
+
+  /* ---------- 1. Ambient glow defaults ---------- */
+  const glow = document.getElementById('ambient-glow');
+  setProp(glow, '--glow-color', '#E2C08D');
+  setProp(glow, '--glow-brightness', 0.6);
+  setProp(glow, '--glow-speed', '2s');
+  setProp(glow, '--glow-animation', 'none');
+
+  /* ---------- 2. Mode handling ---------- */
+  const modeSelect = document.getElementById('rgb-mode');
+  const speedRange = document.getElementById('rgb-speed');
+  const brightRange = document.getElementById('rgb-brightness');
+
+  const applyMode = () => {
+    const mode = modeSelect.value;
+    const speed = speedRange.value + 's';
+    const bright = brightRange.value;
+
+    setProp(glow, '--glow-speed', speed);
+    setProp(glow, '--glow-brightness', bright);
+
+    switch (mode) {
+      case 'pulse':   setProp(glow, '--glow-animation', 'pulse'); break;
+      case 'aurora':  setProp(glow, '--glow-animation', 'aurora'); break;
+      case 'prism':   setProp(glow, '--glow-animation', 'prism'); break;
+      case 'goldwave':setProp(glow, '--glow-animation', 'goldwave'); break;
+      case 'cyber':   setProp(glow, '--glow-animation', 'cyber'); break;
+      default:        setProp(glow, '--glow-animation', 'none'); break;
+    }
+  };
+  modeSelect.addEventListener('change', applyMode);
+  speedRange.addEventListener('input', applyMode);
+  brightRange.addEventListener('input', applyMode);
+  applyMode();   // initialise
+
+  /* ---------- 3. Background image handling ---------- */
+  const bgOverlay = document.getElementById('bg-overlay');
+  const fileInput = document.getElementById('bg-upload');
+  const opacityRange = document.getElementById('bg-opacity');
+  const blurRange = document.getElementById('bg-blur');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      bgOverlay.style.backgroundImage = `url(${ev.target.result})`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const updateBgStyle = () => {
+    setProp(document.documentElement, '--bg-opacity', opacityRange.value);
+    setProp(document.documentElement, '--bg-blur', blurRange.value + 'px');
+  };
+  opacityRange.addEventListener
 </body>) -------------- -->
 <style>
   /* 1️⃣  Override LED bar thickness & add a strong neon glow */
@@ -2055,7 +2475,217 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 
 <!-- Fitur Tambahan -->
-<!--  ──  INSERT THIS BLOCK JUST BEFORE THE CLOSING </body> TAG  ──  -->
+<!--  ──  INSERT THIS BLOCK JUST BEFORE THE CLOSING 
+<!-- Fitur Tambahan -->
+<!-- ====  START – Self‑contained RGB & Background UI  ==== -->
+<div id="ambient-glow">
+  <div class="glow-side top"></div>
+  <div class="glow-side bottom"></div>
+  <div class="glow-side left"></div>
+  <div class="glow-side right"></div>
+</div>
+
+<div id="bg-overlay"></div>
+
+<!-- Settings panel – will be moved into the “Koleksi” tab by script -->
+<div id="rgb-settings-panel" class="rgb-panel hidden">
+  <h3>Pengaturan RGB</h3>
+
+  <label>Mode
+    <select id="rgb-mode">
+      <option value="off">Off</option>
+      <option value="pulse">Pulse</option>
+      <option value="aurora">Aurora</option>
+      <option value="prism">Prism</option>
+      <option value="goldwave">Gold Wave</option>
+      <option value="cyber">Cyber</option>
+    </select>
+  </label>
+
+  <label>Kecepatan
+    <input type="range" id="rgb-speed" min="0.5" max="5" step="0.1" value="1">
+  </label>
+
+  <label>Kecerahan
+    <input type="range" id="rgb-brightness" min="0" max="1" step="0.01" value="0.6">
+  </label>
+
+  <hr>
+
+  <h3>Latar Belakang Galeri</h3>
+
+  <label>Upload Foto
+    <input type="file" id="bg-upload" accept="image/*">
+  </label>
+
+  <label>Opasitas
+    <input type="range" id="bg-opacity" min="0" max="1" step="0.01" value="0.8">
+  </label>
+
+  <label>Blur (px)
+    <input type="range" id="bg-blur" min="0" max="20" step="1" value="5">
+  </label>
+</div>
+
+<style>
+/* ---------- 1. Remove the floating LED button ---------- */
+.led-button,
+.led-bar {               /* adapt if your page uses a different class */
+  display: none !important;
+}
+
+/* ---------- 2. Ambient glow frame (4 sides) ---------- */
+#ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.glow-side {
+  position: fixed;
+  background: var(--glow-color, #E2C08D);
+  filter: blur(30px);
+  opacity: var(--glow-brightness, 0.6);
+  animation: var(--glow-animation) var(--glow-speed, 2s) infinite;
+}
+.glow-side.top    { top: -20%; left:0; right:0; height:20%; }
+.glow-side.bottom { bottom:-20%; left:0; right:0; height:20%; }
+.glow-side.left   { top:0; bottom:0; left:-20%; width:20%; }
+.glow-side.right  { top:0; bottom:0; right:-20%; width:20%; }
+
+/* ---------- 3. Glow animations ---------- */
+@keyframes pulse {
+  0%,100% { opacity:0.3; filter:blur(20px); }
+  50%    { opacity:0.8; filter:blur(40px); }
+}
+@keyframes aurora {
+  0%   { transform:translateX(-30%) translateY(-30%) rotate(0deg); }
+  50%  { transform:translateX(30%) translateY(30%) rotate(180deg); }
+  100% { transform:translateX(-30%) translateY(-30%) rotate(360deg); }
+}
+@keyframes prism {
+  0%   { filter:hue-rotate(0deg) blur(25px); }
+  50%  { filter:hue-rotate(180deg) blur(35px); }
+  100% { filter:hue-rotate(360deg) blur(25px); }
+}
+@keyframes goldwave {
+  0%,100% { background:#E2C08D; }
+  50%    { background:#FFD700; }
+}
+@keyframes cyber {
+  0%   { background:#0ff; filter:blur(20px); }
+  50%  { background:#f0f; filter:blur(45px); }
+  100% { background:#0ff; filter:blur(20px); }
+}
+
+/* ---------- 4. Settings panel styling ---------- */
+#rgb-settings-panel {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 260px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: rgba(9,9,11,0.85);
+  color:#E2C08D;
+  padding:15px;
+  border-radius:8px;
+  box-shadow:0 0 15px rgba(0,0,0,0.6);
+  font-family:inherit;
+  z-index:10000;
+}
+#rgb-settings-panel h3 {
+  margin:0 0 .5em;
+  font-size:1.1em;
+  border-bottom:1px solid #E2C08D;
+  padding-bottom:.3em;
+}
+#rgb-settings-panel label {
+  display:block;
+  margin: .8em 0;
+  font-size:.9em;
+}
+#rgb-settings-panel input[type=range] {
+  width:100%;
+}
+
+/* hidden by default – script will toggle */
+#rgb-settings-panel.hidden { display:none; }
+
+/* ---------- 5. Background overlay ---------- */
+#bg-overlay {
+  position: fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  pointer-events:none;
+  z-index:-1;
+  opacity: var(--bg-opacity,0.8);
+  filter: blur(var(--bg-blur,5px));
+}
+</style>
+
+<script>
+(() => {
+  /* ---------- Helper: set CSS custom properties ---------- */
+  const setProp = (el, name, value) => el.style.setProperty(name, value);
+
+  /* ---------- 1. Ambient glow defaults ---------- */
+  const glow = document.getElementById('ambient-glow');
+  setProp(glow, '--glow-color', '#E2C08D');
+  setProp(glow, '--glow-brightness', 0.6);
+  setProp(glow, '--glow-speed', '2s');
+  setProp(glow, '--glow-animation', 'none');
+
+  /* ---------- 2. Mode handling ---------- */
+  const modeSelect = document.getElementById('rgb-mode');
+  const speedRange = document.getElementById('rgb-speed');
+  const brightRange = document.getElementById('rgb-brightness');
+
+  const applyMode = () => {
+    const mode = modeSelect.value;
+    const speed = speedRange.value + 's';
+    const bright = brightRange.value;
+
+    setProp(glow, '--glow-speed', speed);
+    setProp(glow, '--glow-brightness', bright);
+
+    switch (mode) {
+      case 'pulse':   setProp(glow, '--glow-animation', 'pulse'); break;
+      case 'aurora':  setProp(glow, '--glow-animation', 'aurora'); break;
+      case 'prism':   setProp(glow, '--glow-animation', 'prism'); break;
+      case 'goldwave':setProp(glow, '--glow-animation', 'goldwave'); break;
+      case 'cyber':   setProp(glow, '--glow-animation', 'cyber'); break;
+      default:        setProp(glow, '--glow-animation', 'none'); break;
+    }
+  };
+  modeSelect.addEventListener('change', applyMode);
+  speedRange.addEventListener('input', applyMode);
+  brightRange.addEventListener('input', applyMode);
+  applyMode();   // initialise
+
+  /* ---------- 3. Background image handling ---------- */
+  const bgOverlay = document.getElementById('bg-overlay');
+  const fileInput = document.getElementById('bg-upload');
+  const opacityRange = document.getElementById('bg-opacity');
+  const blurRange = document.getElementById('bg-blur');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      bgOverlay.style.backgroundImage = `url(${ev.target.result})`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const updateBgStyle = () => {
+    setProp(document.documentElement, '--bg-opacity', opacityRange.value);
+    setProp(document.documentElement, '--bg-blur', blurRange.value + 'px');
+  };
+  opacityRange.addEventListener
+</body> TAG  ──  -->
 <style>
 /* Force the LED bar to the required height, colour and neon glow */
 .led-bar{
@@ -2105,5 +2735,215 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <!--  ──  END OF INSERTED BLOCK  ──  -->
+
+<!-- Fitur Tambahan -->
+<!-- ====  START – Self‑contained RGB & Background UI  ==== -->
+<div id="ambient-glow">
+  <div class="glow-side top"></div>
+  <div class="glow-side bottom"></div>
+  <div class="glow-side left"></div>
+  <div class="glow-side right"></div>
+</div>
+
+<div id="bg-overlay"></div>
+
+<!-- Settings panel – will be moved into the “Koleksi” tab by script -->
+<div id="rgb-settings-panel" class="rgb-panel hidden">
+  <h3>Pengaturan RGB</h3>
+
+  <label>Mode
+    <select id="rgb-mode">
+      <option value="off">Off</option>
+      <option value="pulse">Pulse</option>
+      <option value="aurora">Aurora</option>
+      <option value="prism">Prism</option>
+      <option value="goldwave">Gold Wave</option>
+      <option value="cyber">Cyber</option>
+    </select>
+  </label>
+
+  <label>Kecepatan
+    <input type="range" id="rgb-speed" min="0.5" max="5" step="0.1" value="1">
+  </label>
+
+  <label>Kecerahan
+    <input type="range" id="rgb-brightness" min="0" max="1" step="0.01" value="0.6">
+  </label>
+
+  <hr>
+
+  <h3>Latar Belakang Galeri</h3>
+
+  <label>Upload Foto
+    <input type="file" id="bg-upload" accept="image/*">
+  </label>
+
+  <label>Opasitas
+    <input type="range" id="bg-opacity" min="0" max="1" step="0.01" value="0.8">
+  </label>
+
+  <label>Blur (px)
+    <input type="range" id="bg-blur" min="0" max="20" step="1" value="5">
+  </label>
+</div>
+
+<style>
+/* ---------- 1. Remove the floating LED button ---------- */
+.led-button,
+.led-bar {               /* adapt if your page uses a different class */
+  display: none !important;
+}
+
+/* ---------- 2. Ambient glow frame (4 sides) ---------- */
+#ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.glow-side {
+  position: fixed;
+  background: var(--glow-color, #E2C08D);
+  filter: blur(30px);
+  opacity: var(--glow-brightness, 0.6);
+  animation: var(--glow-animation) var(--glow-speed, 2s) infinite;
+}
+.glow-side.top    { top: -20%; left:0; right:0; height:20%; }
+.glow-side.bottom { bottom:-20%; left:0; right:0; height:20%; }
+.glow-side.left   { top:0; bottom:0; left:-20%; width:20%; }
+.glow-side.right  { top:0; bottom:0; right:-20%; width:20%; }
+
+/* ---------- 3. Glow animations ---------- */
+@keyframes pulse {
+  0%,100% { opacity:0.3; filter:blur(20px); }
+  50%    { opacity:0.8; filter:blur(40px); }
+}
+@keyframes aurora {
+  0%   { transform:translateX(-30%) translateY(-30%) rotate(0deg); }
+  50%  { transform:translateX(30%) translateY(30%) rotate(180deg); }
+  100% { transform:translateX(-30%) translateY(-30%) rotate(360deg); }
+}
+@keyframes prism {
+  0%   { filter:hue-rotate(0deg) blur(25px); }
+  50%  { filter:hue-rotate(180deg) blur(35px); }
+  100% { filter:hue-rotate(360deg) blur(25px); }
+}
+@keyframes goldwave {
+  0%,100% { background:#E2C08D; }
+  50%    { background:#FFD700; }
+}
+@keyframes cyber {
+  0%   { background:#0ff; filter:blur(20px); }
+  50%  { background:#f0f; filter:blur(45px); }
+  100% { background:#0ff; filter:blur(20px); }
+}
+
+/* ---------- 4. Settings panel styling ---------- */
+#rgb-settings-panel {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 260px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: rgba(9,9,11,0.85);
+  color:#E2C08D;
+  padding:15px;
+  border-radius:8px;
+  box-shadow:0 0 15px rgba(0,0,0,0.6);
+  font-family:inherit;
+  z-index:10000;
+}
+#rgb-settings-panel h3 {
+  margin:0 0 .5em;
+  font-size:1.1em;
+  border-bottom:1px solid #E2C08D;
+  padding-bottom:.3em;
+}
+#rgb-settings-panel label {
+  display:block;
+  margin: .8em 0;
+  font-size:.9em;
+}
+#rgb-settings-panel input[type=range] {
+  width:100%;
+}
+
+/* hidden by default – script will toggle */
+#rgb-settings-panel.hidden { display:none; }
+
+/* ---------- 5. Background overlay ---------- */
+#bg-overlay {
+  position: fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  pointer-events:none;
+  z-index:-1;
+  opacity: var(--bg-opacity,0.8);
+  filter: blur(var(--bg-blur,5px));
+}
+</style>
+
+<script>
+(() => {
+  /* ---------- Helper: set CSS custom properties ---------- */
+  const setProp = (el, name, value) => el.style.setProperty(name, value);
+
+  /* ---------- 1. Ambient glow defaults ---------- */
+  const glow = document.getElementById('ambient-glow');
+  setProp(glow, '--glow-color', '#E2C08D');
+  setProp(glow, '--glow-brightness', 0.6);
+  setProp(glow, '--glow-speed', '2s');
+  setProp(glow, '--glow-animation', 'none');
+
+  /* ---------- 2. Mode handling ---------- */
+  const modeSelect = document.getElementById('rgb-mode');
+  const speedRange = document.getElementById('rgb-speed');
+  const brightRange = document.getElementById('rgb-brightness');
+
+  const applyMode = () => {
+    const mode = modeSelect.value;
+    const speed = speedRange.value + 's';
+    const bright = brightRange.value;
+
+    setProp(glow, '--glow-speed', speed);
+    setProp(glow, '--glow-brightness', bright);
+
+    switch (mode) {
+      case 'pulse':   setProp(glow, '--glow-animation', 'pulse'); break;
+      case 'aurora':  setProp(glow, '--glow-animation', 'aurora'); break;
+      case 'prism':   setProp(glow, '--glow-animation', 'prism'); break;
+      case 'goldwave':setProp(glow, '--glow-animation', 'goldwave'); break;
+      case 'cyber':   setProp(glow, '--glow-animation', 'cyber'); break;
+      default:        setProp(glow, '--glow-animation', 'none'); break;
+    }
+  };
+  modeSelect.addEventListener('change', applyMode);
+  speedRange.addEventListener('input', applyMode);
+  brightRange.addEventListener('input', applyMode);
+  applyMode();   // initialise
+
+  /* ---------- 3. Background image handling ---------- */
+  const bgOverlay = document.getElementById('bg-overlay');
+  const fileInput = document.getElementById('bg-upload');
+  const opacityRange = document.getElementById('bg-opacity');
+  const blurRange = document.getElementById('bg-blur');
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      bgOverlay.style.backgroundImage = `url(${ev.target.result})`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const updateBgStyle = () => {
+    setProp(document.documentElement, '--bg-opacity', opacityRange.value);
+    setProp(document.documentElement, '--bg-blur', blurRange.value + 'px');
+  };
+  opacityRange.addEventListener
 </body>
 </html>
