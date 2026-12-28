@@ -294,3 +294,66 @@ playBtn.addEventListener('click',()=>{
     playBtn.textContent=playing?'⏸':'▶';
 });
 </script>
+<style>
+  body{margin:0;background:#09090B;color:#E2C08D;font-family:sans-serif}
+  #now-playing{display:flex;flex-direction:column;height:100vh}
+  #now-playing-header{flex:0 0 auto;padding:1rem;text-align:center;font-size:1.5rem;letter-spacing:2px}
+  #visualizer{flex:1 1 auto;background:#111}
+  #control-bar{
+    flex:0 0 auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:1rem;
+    padding:0.8rem;
+    background:#1a1a1a;
+  }
+  .control-btn{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#E2C08D;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    transition:transform .1s;
+  }
+  .control-btn:active{transform:scale(.95)}
+  #btn-back{width:48px;height:48px;font-size:20px}
+  #btn-prev{width:52px;height:52px;font-size:20px}
+  #btn-play{width:72px;height:72px;font-size:26px}
+  #btn-next{width:52px;height:52px;font-size:20px}
+  #btn-like{width:48px;height:48px;font-size:20px}
+  #title,#artist{padding:0.5rem;text-align:center}
+  #lyrics{flex:0 0 auto;padding:1rem;overflow:auto;background:#0d0d0d}
+</style>
+
+<div id="now-playing">
+  <header id="now-playing-header"><h1>NOW PLAYING</h1></header>
+
+  <section id="visualizer"></section>
+
+  <div id="control-bar">
+    <button id="btn-back" class="control-btn">↓</button>
+    <button id="btn-prev" class="control-btn">⏮</button>
+    <button id="btn-play" class="control-btn">⏸</button>
+    <button id="btn-next" class="control-btn">⏭</button>
+    <button id="btn-like" class="control-btn">♡</button>
+  </div>
+
+  <div id="title">Song Title</div>
+  <div id="artist">Artist Name</div>
+  <div id="lyrics">Lyrics go here...</div>
+
+  <audio id="audio" src=""></audio>
+</div>
+
+<script>
+  const btnPlay=document.getElementById('btn-play')
+  const audio=document.getElementById('audio')
+  btnPlay.addEventListener('click',()=>{if(audio.paused){audio.play();btnPlay.textContent='⏸'}else{audio.pause();btnPlay.textContent='▶'}})
+  document.getElementById('btn-prev').addEventListener('click',()=>{/* prev track logic */})
+  document.getElementById('btn-next').addEventListener('click',()=>{/* next track logic */})
+  document.getElementById('btn-back').addEventListener('click',()=>{window.history.back()})
+  document.getElementById('btn-like').addEventListener('click',e=>{e.target.textContent=e.target.textContent==='♡'?'♥':'♡'})
+</script>
