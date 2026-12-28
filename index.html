@@ -2635,5 +2635,63 @@ document.querySelectorAll('.card').forEach(card=>{
 <style>:root{--bg:#070B19!important;--gold:#38BDF8!important}body{background:#070B19!important}</style>
 
 <style>:root{--bg:#070B19!important;--gold:#38BDF8!important}body{background:#070B19!important}</style>
+
+<style>
+/* Float animation for moon/sun and weather icons */
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+#greet-h1 .icon-moon,
+#greet-h1 .icon-sun,
+#greet-h1 .icon-weather {
+  animation: floatIcon 4s ease-in-out infinite;
+}
+
+/* Shimmer effect for song cards */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.song-card {
+  position: relative;
+  overflow: hidden;
+}
+.song-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 150%;
+  height: 100%;
+  background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.song-card:hover::after,
+.song-card:active::after {
+  animation: shimmer 1.2s linear forwards;
+}
+
+/* Keep waveform graphic box intact */
+#fp-cur,
+#fp-cur * {
+  overflow: visible !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = document.querySelectorAll('.song-card');
+  cards.forEach(card => {
+    card.addEventListener('touchstart', () => {
+      card.classList.add('shimmer-active');
+    });
+    card.addEventListener('touchend', () => {
+      card.classList.remove('shimmer-active');
+    });
+  });
+});
+</script>
 </body>
 </html>
