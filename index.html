@@ -179,3 +179,118 @@
   document.addEventListener('click',init);
   document.addEventListener('keydown',init);
 </script>
+<style>
+/* Colors */
+:root{
+    --bg-dark:#09090B;
+    --accent-gold:#E2C08D;
+}
+
+/* General layout */
+#now-playing{
+    position:relative;
+    background:var(--bg-dark);
+    color:#fff;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding-top:2rem;
+    box-sizing:border-box;
+}
+
+/* Header */
+#now-playing header{
+    width:100%;
+    text-align:center;
+    font-size:2rem;
+    font-weight:600;
+    margin-bottom:1rem;
+}
+
+/* Hide corner buttons */
+#now-playing .corner-btn{
+    display:none;
+}
+
+/* Visualizer placeholder */
+#visualizer{
+    flex:1;
+    width:100%;
+    max-width:800px;
+    margin:1rem 0;
+}
+
+/* Control bar */
+#control-bar{
+    width:100%;
+    max-width:600px;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:0.5rem 0;
+    background:rgba(14,14,14,0.9);
+}
+
+/* Buttons */
+#control-bar button{
+    background:none;
+    border:none;
+    color:var(--accent-gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+/* Specific sizes */
+#btn-back,
+#btn-like{
+    width:48px;
+    height:48px;
+    font-size:20px;
+}
+#btn-prev,
+#btn-next{
+    width:52px;
+    height:52px;
+    font-size:20px;
+}
+#btn-play{
+    width:72px;
+    height:72px;
+    font-size:26px;
+}
+
+/* Hover effect */
+#control-bar button:hover{
+    background:rgba(226,192,141,0.2);
+}
+</style>
+
+<div id="now-playing">
+    <header><h1>NOW PLAYING</h1></header>
+
+    <!-- Visualizer / artwork area -->
+    <div id="visualizer"></div>
+
+    <!-- Control bar -->
+    <div id="control-bar">
+        <button id="btn-back" aria-label="Close">↓</button>
+        <button id="btn-prev" aria-label="Previous">⏮</button>
+        <button id="btn-play" aria-label="Play/Pause">⏸</button>
+        <button id="btn-next" aria-label="Next">⏭</button>
+        <button id="btn-like" aria-label="Like">♡</button>
+    </div>
+</div>
+
+<script>
+const playBtn=document.getElementById('btn-play');
+let playing=false;
+playBtn.addEventListener('click',()=>{ 
+    playing=!playing;
+    playBtn.textContent=playing?'⏸':'▶';
+});
+</script>
