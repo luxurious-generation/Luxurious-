@@ -3399,5 +3399,81 @@ document.addEventListener('DOMContentLoaded',function(){
     });
 });
 </script>
+
+<style>
+:root{
+    --bg-dark:#141418;
+    --accent:#E2C08D;
+    --text:#E0E0E0;
+    --gradient-duration:8s;
+}
+body{
+    background-color:var(--bg-dark);
+    color:var(--text);
+}
+#atmo-pill{
+    position:fixed;
+    bottom:1rem;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    padding:.4rem .8rem;
+    background:linear-gradient(90deg,var(--bg-dark),var(--accent),var(--bg-dark));
+    background-size:200% 200%;
+    border-radius:2rem;
+    animation:gradient var(--gradient-duration) linear infinite;
+    z-index:1000;
+}
+@keyframes gradient{
+    0%{background-position:0%;}
+    100%{background-position:200%;}
+}
+#atmo-pill .pill-icon{
+    font-size:1.2rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:1.6rem;
+    height:1.6rem;
+    cursor:pointer;
+    color:var(--text);
+}
+#atmo-pill .pill-title{
+    font-size:0.9rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:var(--text);
+}
+</style>
+
+<div id="atmo-pill">
+    <div class="pill-icon" id="pill-prev"><span id="fp-prev">&#9664;</span></div>
+    <div class="pill-icon" id="pill-play"><span id="fp-play">Play</span></div>
+    <div class="pill-icon" id="pill-next"><span id="fp-next">&#9654;</span></div>
+    <div class="pill-title" id="atmo-pill-txt">Loading…</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const titleEl=document.getElementById('atmo-pill-txt');
+    const playBtn=document.getElementById('fp-play');
+    const audio=document.getElementById('audio-el');
+    const syncTitle=()=>{const src=document.getElementById('fp-title');titleEl.textContent=src?src.textContent.trim()||'Untitled':'Untitled';};
+    syncTitle();
+    document.addEventListener('track-change',syncTitle);
+    const fpTitle=document.getElementById('fp-title');
+    if(fpTitle){new MutationObserver(syncTitle).observe(fpTitle,{childList:true,characterData:true,subtree:true});}
+    if(playBtn&&audio){playBtn.addEventListener('click',()=>{if(audio.paused){audio.play();playBtn.textContent='Pause';}else{audio.pause();playBtn.textContent='Play';}});}
+    const prevBtn=document.getElementById('fp-prev');
+    const nextBtn=document.getElementById('fp-next');
+    if(prevBtn){document.getElementById('pill-prev').addEventListener('click',()=>prevBtn.click());}
+    if(nextBtn){document.getElementById('pill-next').addEventListener('click',()=>nextBtn.click());}
+    const adjustGradient=bpm=>{const dur=60/bpm*4;document.getElementById('atmo-pill').style.setProperty('--gradient-duration',dur+'s');};
+    document.addEventListener('bpm-update',e=>{adjustGradient(e.detail.bpm||120);});
+});
+</script>
 </body>
 </html>
