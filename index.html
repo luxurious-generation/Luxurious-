@@ -2787,5 +2787,89 @@ document.addEventListener('DOMContentLoaded',function(){
     setLed(!audio.paused && !audio.ended);
 });
 </script>
+
+<style>
+/* Global background and text colors */
+html, body {
+    background:#ffffff !important;
+    color:#222222 !important;
+}
+
+/* Remove any LED RGB visual effects and glowing borders */
+[id*="rgb"], .led-effect, .rgb-border, .glow-border, .animation-select, .animation-control {
+    display:none !important;
+}
+
+/* Clean lyric container */
+#lyric-box, .lyric-container, .lyrics-section {
+    background:#f9f9f9 !important;
+    border:none !important;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1) !important;
+    color:#222222 !important;
+}
+
+/* Clean mini‑player at bottom */
+#mini-player, .mini-player, .bottom-player {
+    background:#f9f9f9 !important;
+    border:none !important;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1) !important;
+    color:#222222 !important;
+}
+
+/* Icons and SVGs inherit dark color */
+svg, .icon, .material-icons {
+    fill:#222222 !important;
+    stroke:#222222 !important;
+}
+
+/* Ensure buttons and inputs match the theme */
+button, .btn, input, select, textarea {
+    background:#ffffff !important;
+    color:#222222 !important;
+    border:1px solid #cccccc !important;
+}
+
+/* Adjust hover/focus states for better contrast */
+button:hover, .btn:hover, input:focus, select:focus, textarea:focus {
+    background:#eaeaea !important;
+    border-color:#bbbbbb !important;
+}
+
+/* Hide the specific “Jenis Animasi LED RGB” control if still visible */
+button:contains("Jenis Animasi LED RGB"),
+.btn:contains("Jenis Animasi LED RGB") {
+    display:none !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    // Hide any remaining LED/RGB elements by generic selectors
+    var selectors = [
+        '[id*="rgb"]',
+        '.led-effect',
+        '.rgb-border',
+        '.glow-border',
+        '.animation-select',
+        '.animation-control'
+    ];
+    selectors.forEach(function(sel){
+        document.querySelectorAll(sel).forEach(function(el){
+            el.style.display='none';
+        });
+    });
+
+    // Move the “Jenis Animasi LED RGB” button into #view-library if it exists
+    var viewLib = document.getElementById('view-library');
+    if(viewLib){
+        var possibleBtn = Array.from(document.querySelectorAll('button, .btn')).find(function(b){
+            return /Jenis Animasi LED RGB/i.test(b.textContent);
+        });
+        if(possibleBtn){
+            viewLib.appendChild(possibleBtn);
+        }
+    }
+});
+</script>
 </body>
 </html>
