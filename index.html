@@ -3760,5 +3760,91 @@ const bgInput=document.getElementById('bg-input');if(bgInput){bgInput.addEventLi
 const audio=document.getElementById('audio-el');if(audio){audio.addEventListener('play',()=>{bpm=parseInt(document.getElementById('bg-control')?.value)||120;});audio.addEventListener('ratechange',()=>{bpm=parseInt(document.getElementById('bg-control')?.value)||120;});}
 });
 </script>
+
+<style>
+#atmo-canvas{cursor:crosshair;}
+#preset-save-btn{
+    position:fixed;
+    bottom:1rem;
+    right:1rem;
+    background:rgba(20,20,24,0.8);
+    color:#E2C08D;
+    border:none;
+    padding:0.5rem 1rem;
+    border-radius:2rem;
+    font-family:Arial,Helvetica,sans-serif;
+    z-index:20;
+}
+</style>
+
+<button id="preset-save-btn">Save Preset</button>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{ 
+    const canvas=document.getElementById('atmo-canvas');
+    const ctx=canvas.getContext('2d');
+    const audio=document.getElementById('audio-el');
+    const rgbBox=document.getElementById('clean-rgb-box');
+    const favList=document.getElementById('fav-list');
+    const saveBtn=document.getElementById('preset-save-btn');
+
+    let width,height;
+    const resize=()=>{width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;};
+    window.addEventListener('resize',resize);
+    resize();
+
+    let hue=0,intensity=0,bpm=120;
+    const draw=()=>{ 
+        ctx.clearRect(0,0,width,height);
+        const grad=ctx.createRadialGradient(width/2,height/2,0,width/2,height/2,Math.max(width,height)/2);
+        grad.addColorStop(0,`hsla(${hue},80%,60%,${0.2+intensity*0.3})`);
+        grad.addColorStop(1,`hsla(${(hue+180)%360},80%,20%,0)`);
+        ctx.fillStyle=grad;
+        ctx.fillRect(0,0,width,height);
+        requestAnimationFrame(draw);
+    };
+    draw();
+
+    const updateHue=()=>{hue=(hue+(bpm/60))%360;};
+    setInterval(updateHue,1000);
+
+    // drag‑&‑drop audio onto canvas
+    canvas.addEventListener('dragover',e=>e.preventDefault());
+    canvas.addEventListener('drop',e=>{
+        e.preventDefault();
+        const files=e.dataTransfer.files;
+        if(files.length===0)return;
+        const file=files[0];
+        if(!file.type.startsWith('audio/'))return;
+        const url=URL.createObjectURL(file);
+        audio.src=url;
+        audio.play();
+    });
+
+    // sync intensity with rgb box background
+    const syncIntensity=()=>{ 
+        if(!rgbBox)return;
+        const style=window.getComputedStyle(rgbBox);
+        const col=style.backgroundColor;
+        const m=col.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if(m){
+            intensity=(parseInt(m[1])+parseInt(m[2])+parseInt(m[3]))/765;
+        }
+    };
+    const observer=new MutationObserver(syncIntensity);
+    if(rgbBox)observer.observe(rgbBox,{attributes:true,attributeFilter:['style','class']});
+    syncIntensity();
+
+    // save preset
+    saveBtn.addEventListener('click',()=>{ 
+        const preset=`Hue:${hue.toFixed(1)} Intensity:${intensity.toFixed(3)} BPM:${bpm}`;
+        if(favList){
+            const li=document.createElement('li');
+            li.textContent=preset;
+            favList.appendChild(li);
+        }
+    });
+});
+</script>
 </body>
 </html>
