@@ -1980,5 +1980,164 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 });
 </script>
+
+<style>
+    body{
+        background:#09090B;
+        color:#E2C08D;
+        font-family:Arial,Helvetica,sans-serif;
+    }
+    #mini-player{
+        display:flex;
+        align-items:center;
+        gap:1rem;
+        padding:0.8rem;
+        background:#09090B;
+        border-top:2px solid #E2C08D;
+    }
+    #mini-player audio{
+        display:none;
+    }
+    #mini-player .info{
+        flex:1;
+        overflow:hidden;
+    }
+    #mini-player .info h4,
+    #mini-player .info p{
+        margin:0;
+        white-space:nowrap;
+        text-overflow:ellipsis;
+        overflow:hidden;
+    }
+    #mini-player .controls button{
+        background:none;
+        border:none;
+        color:#E2C08D;
+        font-size:1.4rem;
+        cursor:pointer;
+    }
+    #viral-songs{
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+        gap:1rem;
+        padding:1rem;
+    }
+    .song-card{
+        background:#1a1a1a;
+        border:1px solid #333;
+        border-radius:6px;
+        overflow:hidden;
+        text-align:center;
+        padding:0.5rem;
+    }
+    .song-card img{
+        width:100%;
+        height:auto;
+        border-bottom:1px solid #333;
+    }
+    .song-card h5{
+        margin:0.5rem 0 0.2rem;
+        font-size:1rem;
+        color:#E2C08D;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+    }
+    .song-card p{
+        margin:0;
+        font-size:0.85rem;
+        color:#bbb;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+    }
+    .song-card button{
+        margin-top:0.4rem;
+        background:#E2C08D;
+        border:none;
+        color:#09090B;
+        padding:0.3rem 0.6rem;
+        border-radius:4px;
+        cursor:pointer;
+        font-weight:bold;
+    }
+</style>
+
+<div id="mini-player">
+    <div class="info">
+        <h4 id="now-title">Tidak ada lagu</h4>
+        <p id="now-artist"></p>
+    </div>
+    <div class="controls">
+        <button id="play-pause">▶</button>
+    </div>
+    <audio id="main-audio"></audio>
+</div>
+
+<div id="viral-songs"></div>
+
+<script>
+    const miniPlayer = document.getElementById('mini-player');
+    const mainAudio = document.getElementById('main-audio');
+    const playPauseBtn = document.getElementById('play-pause');
+    const nowTitle = document.getElementById('now-title');
+    const nowArtist = document.getElementById('now-artist');
+
+    let isPlaying = false;
+
+    playPauseBtn.addEventListener('click',()=>{
+        if(isPlaying){
+            mainAudio.pause();
+            playPauseBtn.textContent='▶';
+        }else{
+            mainAudio.play();
+            playPauseBtn.textContent='⏸';
+        }
+        isPlaying=!isPlaying;
+    });
+
+    mainAudio.addEventListener('ended',()=>{
+        isPlaying=false;
+        playPauseBtn.textContent='▶';
+    });
+
+    function renderSongs(songs){
+        const container=document.getElementById('viral-songs');
+        container.innerHTML='';
+        songs.forEach(s=>{
+            const card=document.createElement('div');
+            card.className='song-card';
+            card.innerHTML=`
+                <img src="${s.artworkUrl100.replace('100x100','300x300')}" alt="${s.trackName}">
+                <h5 title="${s.trackName}">${s.trackName}</h5>
+                <p title="${s.artistName}">${s.artistName}</p>
+                <button data-url="${s.previewUrl}" data-title="${s.trackName}" data-artist="${s.artistName}">Putar</button>
+            `;
+            container.appendChild(card);
+        });
+        container.querySelectorAll('button[data-url]').forEach(btn=>{
+            btn.addEventListener('click',e=>{
+                const url=e.target.dataset.url;
+                const title=e.target.dataset.title;
+                const artist=e.target.dataset.artist;
+                mainAudio.src=url;
+                mainAudio.play();
+                nowTitle.textContent=title;
+                nowArtist.textContent=artist;
+                isPlaying=true;
+                playPauseBtn.textContent='⏸';
+            });
+        });
+    }
+
+    async function fetchSongs(){
+        const indonesia=await fetch('https://itunes.apple.com/search?term=pop&entity=song&limit=8&country=ID').then(r=>r.json());
+        const global=await fetch('https://itunes.apple.com/search?term=hits&entity=song&limit=8&country=US').then(r=>r.json());
+        const combined=[...indonesia.results,...global.results];
+        renderSongs(combined);
+    }
+
+    fetchSongs();
+</script>
 </body>
 </html>
