@@ -1775,5 +1775,108 @@ function kirimPesan(chatId, text) {
 <style>:root{--bg:#06120E!important;--gold:#10B981!important}body{background:#06120E!important}</style>
 
 <style>:root{--bg:#14070B!important;--gold:#F43F5E!important}body{background:#14070B!important}</style>
+
+<style>
+#view-search .quick-filters{display:flex;gap:0.5rem;margin-top:0.75rem}
+#view-search .quick-filters button{background:#E2C08D;color:#09090B;border:none;padding:0.4rem 0.8rem;border-radius:0.3rem;font-size:0.9rem;cursor:pointer;transition:background 0.2s}
+#view-search .quick-filters button:hover{background:#d1ad78}
+#dj-recommendations{margin-top:1rem;padding:0.5rem;background:#f9f5ef;border-radius:0.4rem}
+#dj-recommendations h3{margin:0 0 0.5rem;font-size:1rem;color:#09090B}
+#dj-recommendations ul{list-style:none;padding:0;margin:0}
+#dj-recommendations li{margin-bottom:0.4rem}
+#dj-recommendations a{color:#09090B;text-decoration:none}
+#dj-recommendations a:hover{text-decoration:underline}
+</style>
+
+<div id="dj-recommendations" style="display:none">
+  <h3>DJ Viral Indonesia – Terbaru</h3>
+  <ul></ul>
+</div>
+
+<script>
+(function(){
+  const viewSearch=document.getElementById('view-search');
+  if(!viewSearch)return;
+  const filterContainer=document.createElement('div');
+  filterContainer.className='quick-filters';
+  const btnOriginal=document.createElement('button');
+  btnOriginal.textContent='🎵 Original Resmi';
+  const btnDJ=document.createElement('button');
+  btnDJ.textContent='🎧 DJ Viral Indonesia';
+  filterContainer.appendChild(btnOriginal);
+  filterContainer.appendChild(btnDJ);
+  viewSearch.appendChild(filterContainer);
+  const recBox=document.getElementById('dj-recommendations');
+  const recList=recBox.querySelector('ul');
+  btnDJ.addEventListener('click',()=>{fetchDJRecs();});
+  function fetchDJRecs(){
+    const api='https://api.example.com/indonesia/dj-viral/latest';
+    fetch(api).then(r=>r.json()).then(data=>{
+      recList.innerHTML='';
+      data.tracks.slice(0,10).forEach(t=>{
+        const li=document.createElement('li');
+        const a=document.createElement('a');
+        a.href='#';
+        a.textContent=t.title+' – '+t.artist;
+        a.dataset.src=t.streamUrl;
+        a.addEventListener('click',e=>{e.preventDefault();playSmart(t.streamUrl);});
+        li.appendChild(a);
+        recList.appendChild(li);
+      });
+      recBox.style.display='block';
+    }).catch(()=>{recBox.style.display='none';});
+  }
+  const audio=document.getElementById('audio-el')||document.querySelector('audio');
+  if(!audio)return;
+  const mirrorsCache=new Map();
+  function playSmart(primaryUrl){
+    const mirrors=getMirrors(primaryUrl);
+    smartLoad(mirrors);
+  }
+  function getMirrors(url){
+    if(mirrorsCache.has(url))return mirrorsCache.get(url);
+    const base=url.split('/').slice(0,-1).join('/');
+    const id=url.split('/').pop().split('.')[0];
+    const mirrors=[
+      `${base}/${id}.m4a`,
+      `${base}/${id}_64.m4a`,
+      `${base}/${id}_128.m4a`,
+      `${base}/${id}.mp3`
+    ];
+    mirrorsCache.set(url,mirrors);
+    return mirrors;
+  }
+  function smartLoad(urls){
+    const controller=new AbortController();
+    const timeout=5000;
+    const fetches=urls.map(u=>fetch(u,{signal:controller.signal,method:'HEAD'}).then(r=>r.ok?u:null).catch(()=>null));
+    Promise.race([
+      Promise.all(fetches).then(results=>results.find(v=>v)),
+      new Promise(res=>setTimeout(()=>res(null),timeout))
+    ]).then(best=>{
+      if(best){
+        controller.abort();
+        setSource(best);
+      }else{
+        setSource(urls[0]);
+      }
+    });
+  }
+  function setSource(src){
+    if(audio.src===src)return;
+    audio.src=src;
+    audio.load();
+    audio.play().catch(()=>{});
+  }
+  audio.addEventListener('error',()=>{retryMirror();});
+  audio.addEventListener('stalled',()=>{retryMirror();});
+  function retryMirror(){
+    const current=audio.src;
+    const mirrors=getMirrors(current);
+    const next=mirrors.find(u=>u!==current);
+    if(next){setSource(next);}
+  }
+})();
+</script>
 </body>
 </html>
