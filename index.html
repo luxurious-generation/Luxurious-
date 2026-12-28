@@ -3381,5 +3381,17 @@ document.addEventListener('DOMContentLoaded',function(){
   [class*="unfold"],[class*="wrap"],[class*="unwrap"],
   [class*="break"],[class*="join"],[class*="split"],
   [class*
+
+<style>
+html,body{margin:0;padding:0;height:100%;background:#09090B;color:#fff;}
+body{background:linear-gradient(180deg,#09090B 0%,#0a0a0c 60%,#E2C08D 100%);overflow:hidden;position:relative;}
+body::before{content:"";position:absolute;top:0;left:0;width:100%;height:30%;background:radial-gradient(circle at top center,rgba(226,192,141,0.2),transparent);pointer-events:none;z-index:1;}
+body::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:conic-gradient(from 0deg,#E2C08D00,#E2C08D33,#E2C08D66,#E2C08D33,#E2C08D00);animation:aurora 12s linear infinite;pointer-events:none;z-index:2;}
+@keyframes aurora{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+#atmo-canvas,#aurora-edge{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+#atmo-canvas{background:radial-gradient(circle at 50% 30%,rgba(226,192,141,0.15),transparent 70%);animation:glow 8s ease-in-out infinite alternate;}
+@keyframes glow{0%{opacity:0.4;}100%{opacity:0.8;}}
+#bg-dark-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(20,20,24,0.6);pointer-events:none;z-index:3;}
+</style>
 </body>
 </html>
