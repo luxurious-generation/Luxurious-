@@ -1870,5 +1870,115 @@ document.addEventListener('DOMContentLoaded', () => {
     .catch(console.error);
 });
 </script>
+
+<!-- Fitur Tambahan -->
+<style>
+#bg-gallery{
+  position:fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  z-index:-2;
+}
+#bg-gallery::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:#09090B;
+  opacity:var(--bg-overlay-opacity,0.6);
+  pointer-events:none;
+}
+.settings-card{
+  background:#09090B;
+  color:#E2C08D;
+  padding:1rem;
+  margin:1rem 0;
+  border-radius:8px;
+}
+.settings-card h3{
+  margin:0 0 .5rem;
+  font-size:1.2rem;
+}
+.settings-card button,
+.settings-card input[type="file"]{
+  margin-right:.5rem;
+}
+.settings-card input[type="range"]{
+  width:100%;
+  margin-top:.5rem;
+}
+</style>
+
+<div id="bg-gallery"></div>
+
+<div class="settings-card" id="gallery-wallpaper-card">
+  <h3>🖼️ Latar Belakang Foto Galeri</h3>
+  <input type="file" id="gallery-file" accept="image/*">
+  <button id="gallery-reset">Reset Wallpaper</button>
+  <label for="gallery-opacity">Kegelapan Lapisan Hitam</label>
+  <input type="range" id="gallery-opacity" min="0.3" max="0.95" step="0.01" value="0.6">
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+
+  const bgDiv=document.getElementById('bg-gallery');
+  const fileInput=document.getElementById('gallery-file');
+  const resetBtn=document.getElementById('gallery-reset');
+  const opacitySlider=document.getElementById('gallery-opacity');
+
+  const STORAGE_IMG='galleryWallpaperImg';
+  const STORAGE_OPA='galleryWallpaperOpacity';
+
+  const applyBackground=(dataUrl)=>{
+    if(dataUrl){
+      bgDiv.style.backgroundImage=`url(${dataUrl})`;
+    }else{
+      bgDiv.style.backgroundImage='none';
+    }
+  };
+
+  const setOverlayOpacity=(val)=>{
+    document.documentElement.style.setProperty('--bg-overlay-opacity',val);
+  };
+
+  // Load saved settings
+  const savedImg=localStorage.getItem(STORAGE_IMG);
+  const savedOpacity=localStorage.getItem(STORAGE_OPA);
+  if(savedImg) applyBackground(savedImg);
+  if(savedOpacity){
+    opacitySlider.value=savedOpacity;
+    setOverlayOpacity(savedOpacity);
+  }
+
+  // File selection
+  fileInput.addEventListener('change',e=>{
+    const file=e.target.files[0];
+    if(!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const dataUrl=ev.target.result;
+      applyBackground(dataUrl);
+      localStorage.setItem(STORAGE_IMG,dataUrl);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Reset button
+  resetBtn.addEventListener('click',()=>{
+    applyBackground(null);
+    localStorage.removeItem(STORAGE_IMG);
+    fileInput.value='';
+  });
+
+  // Opacity slider
+  opacitySlider.addEventListener('input',e=>{
+    const val=e.target.value;
+    setOverlayOpacity(val);
+    localStorage.setItem(STORAGE_OPA,val);
+  });
+
+});
+</script>
 </body>
 </html>
