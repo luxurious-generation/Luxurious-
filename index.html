@@ -3393,5 +3393,12 @@ body::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;bac
 @keyframes glow{0%{opacity:0.4;}100%{opacity:0.8;}}
 #bg-dark-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(20,20,24,0.6);pointer-events:none;z-index:3;}
 </style>
+
+<style>
+html,body,#app{margin:0!important;padding:0!important;border:none!important;outline:none!important;box-shadow:none!important;background:radial-gradient(circle at center,#09090B,#1E180F)!important;overflow:hidden!important;position:relative!important;}
+#aurora-frame{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;background:radial-gradient(ellipse at center,rgba(226,192,141,0.2),transparent 70%);animation:auroraBorder 12s linear infinite;}
+@keyframes auroraBorder{0%{box-shadow:0 0 20px 4px rgba(226,192,141,0.3),0 0 40px 8px rgba(226,192,141,0.2);}50%{box-shadow:0 0 30px 6px rgba(226,192,141,0.5),0 0 60px 12px rgba(226,192,141,0.4);}100%{box-shadow:0 0 20px 4px rgba(226,192,141,0.3),0 0 40px 8px rgba(226,192,141,0.2);}}
+</style>
+<div id="aurora-frame"></div>
 </body>
 </html>
