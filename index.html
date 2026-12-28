@@ -1774,7 +1774,59 @@ function kirimPesan(chatId, text) {
 <style>#btn-lapor{position:fixed;top:58px;right:14px;z-index:90;background:#14120f;border:1px solid #E2C08D;color:#E2C08D;padding:7px 13px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}#mod-lapor{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px}#mod-lapor.open{display:flex}.lbox{background:#121215;border:1px solid #E2C08D;border-radius:18px;padding:20px;width:100%;max-width:350px;color:#fff}.lbox input,.lbox textarea{width:100%;background:#1c1c21;border:1px solid #444;color:#fff;padding:10px;border-radius:10px;margin:6px 0 12px}.lbtn{width:100%;background:#E2C08D;color:#16130E;border:none;padding:11px;border-radius:10px;font-weight:700}</style><button id="btn-lapor" onclick="document.getElementById('mod-lapor').classList.add('open')">🐞 Lapor Bug</button><div id="mod-lapor" onclick="if(event.target===this)this.classList.remove('open')"><div class="lbox"><h3 style="color:#E2C08D;margin-bottom:10px">🐞 Lapor Masalah</h3><input id="lnama" placeholder="Nama kamu"/><textarea id="lisi" rows="3" placeholder="Jelaskan masalah..."></textarea><button class="lbtn" onclick="kirimLap()">Kirim Laporan</button></div></div><script>function kirimLap(){var n=document.getElementById("lnama").value||"Anonim";var m=document.getElementById("lisi").value.trim();if(!m)return alert("Isi masalah dulu!");var url="https://api.telegram.org/bot9083040545:AAFvM4SqXODyzqzZYOFhqM87MOZx7eD-xbo/sendMessage?chat_id=7362722203&text="+encodeURIComponent("🚨 LAPORAN BUG APK\n👤 Nama: "+n+"\n📝 Masalah: "+m);new Image().src=url;document.getElementById("mod-lapor").classList.remove("open");document.getElementById("lisi").value="";alert("✅ Laporan terkirim ke Telegram Pribadi!")}</script>
 
 <!-- Fitur Tambahan -->
-<!-- -------------- LED SETTINGS BUTTON & MODAL (place just before </body>) -------------- -->
+<!-- -------------- LED SETTINGS BUTTON & MODAL (place just before 
+<!-- Fitur Tambahan -->
+<!--  ──  INSERT THIS BLOCK JUST BEFORE THE CLOSING </body> TAG  ──  -->
+<style>
+/* Force the LED bar to the required height, colour and neon glow */
+.led-bar{
+    height:6px !important;
+    background:#E2C08D !important;
+    box-shadow:
+        0 -2px 8px 2px rgba(226,192,141,0.9),   /* top glow */
+        0  2px 8px 2px rgba(226,192,141,0.9);   /* bottom glow */
+}
+
+/* Make sure the top‑bar is a flex container (if it isn’t already) */
+header.topbar{
+    display:flex !important;
+    align-items:center;
+}
+
+/* Give the bug‑report button a predictable class (adjust if yours differs) */
+header.topbar .bug-report{
+    margin-left:auto;               /* push it to the right edge */
+}
+
+/* Position the LED‑settings button right after the bug‑report button */
+header.topbar .led-btn{
+    margin-left:12px;                /* spacing between the two buttons */
+}
+
+/* Optional – make the LED button a little brighter */
+header.topbar .led-btn i,
+header.topbar .led-btn svg{
+    filter:brightness(1.4) !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const topbar = document.querySelector('header.topbar');
+    if (!topbar) return;
+
+    // try common class names – change them if your markup uses different ones
+    const ledBtn   = topbar.querySelector('.led-btn');
+    const bugBtn   = topbar.querySelector('.bug-report');
+
+    if (ledBtn && bugBtn){
+        // move the LED button to be right after the bug‑report button
+        bugBtn.insertAdjacentElement('afterend', ledBtn);
+    }
+});
+</script>
+<!--  ──  END OF INSERTED BLOCK  ──  -->
+</body>) -------------- -->
 <style>
   /* 1️⃣  Override LED bar thickness & add a strong neon glow */
   .led-bar {
@@ -2001,5 +2053,57 @@ function kirimPesan(chatId, text) {
     });
   })();
 </script>
+
+<!-- Fitur Tambahan -->
+<!--  ──  INSERT THIS BLOCK JUST BEFORE THE CLOSING </body> TAG  ──  -->
+<style>
+/* Force the LED bar to the required height, colour and neon glow */
+.led-bar{
+    height:6px !important;
+    background:#E2C08D !important;
+    box-shadow:
+        0 -2px 8px 2px rgba(226,192,141,0.9),   /* top glow */
+        0  2px 8px 2px rgba(226,192,141,0.9);   /* bottom glow */
+}
+
+/* Make sure the top‑bar is a flex container (if it isn’t already) */
+header.topbar{
+    display:flex !important;
+    align-items:center;
+}
+
+/* Give the bug‑report button a predictable class (adjust if yours differs) */
+header.topbar .bug-report{
+    margin-left:auto;               /* push it to the right edge */
+}
+
+/* Position the LED‑settings button right after the bug‑report button */
+header.topbar .led-btn{
+    margin-left:12px;                /* spacing between the two buttons */
+}
+
+/* Optional – make the LED button a little brighter */
+header.topbar .led-btn i,
+header.topbar .led-btn svg{
+    filter:brightness(1.4) !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const topbar = document.querySelector('header.topbar');
+    if (!topbar) return;
+
+    // try common class names – change them if your markup uses different ones
+    const ledBtn   = topbar.querySelector('.led-btn');
+    const bugBtn   = topbar.querySelector('.bug-report');
+
+    if (ledBtn && bugBtn){
+        // move the LED button to be right after the bug‑report button
+        bugBtn.insertAdjacentElement('afterend', ledBtn);
+    }
+});
+</script>
+<!--  ──  END OF INSERTED BLOCK  ──  -->
 </body>
 </html>
