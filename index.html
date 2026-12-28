@@ -3612,5 +3612,45 @@ body{background:#141418;color:#E2C08D;}
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const aurora=document.getElementById('aurora-edge');const ctrl=document.getElementById('bg-control');const reset=document.getElementById('bg-reset-btn');let hue=0;let beatTimer=null;function setHue(v){hue=v%360;aurora.style.setProperty('--aurora-hue',hue+'deg');}function setIntensity(v){aurora.style.setProperty('--aurora-intensity',v);}function startBeat(bpm){clearInterval(beatTimer);const ms=60000/(bpm||120);beatTimer=setInterval(()=>{setHue(hue+30);},ms);}function stopBeat(){clearInterval(beatTimer);beatTimer=null;}setHue(0);setIntensity(0.6);if(ctrl){ctrl.addEventListener('input',e=>{setIntensity(e.target.value);});}if(reset){reset.addEventListener('click',()=>{ctrl.value=0.6;setIntensity(0.6);});}document.addEventListener('bpm-update',e=>{startBeat(e.detail.bpm||120);});const audio=document.getElementById('audio-el');if(audio){audio.addEventListener('play',()=>{startBeat(120);});audio.addEventListener('pause',()=>{stopBeat();});}});
 </script>
+
+<style>
+:root{
+    --aurora-hue:0deg;
+    --aurora-intensity:0.6;
+}
+body{
+    background:#141418;
+    color:#E2C08D;
+}
+#aurora-edge{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(45deg,hsla(var(--aurora-hue),80%,60%,var(--aurora-intensity)),transparent);
+    mix-blend-mode:screen;
+    z-index:998;
+}
+#bg-control{
+    position:fixed;
+    bottom:20px;
+    left:20px;
+    width:200px;
+    z-index:999;
+}
+#bg-reset-btn{
+    position:fixed;
+    bottom:20px;
+    left:240px;
+    z-index:999;
+}
+</style>
+
+<div id="aurora-edge"></div>
+<input type="range" id="bg-control" min="60" max="200" step="1" value="120">
+<button id="bg-reset-btn">Reset</button>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const aurora=document.getElementById('aurora-edge');const ctrl=document.getElementById('bg-control');const reset=document.getElementById('bg-reset-btn');let hue=0;let beatTimer=null;function setHue(v){hue=v%360;aurora.style.setProperty('--aurora-hue',hue+'deg');}function setIntensity(v){aurora.style.setProperty('--aurora-intensity',v);}function startBeat(bpm){clearInterval(beatTimer);const ms=60000/(bpm||120);beatTimer=setInterval(()=>{setHue(hue+30);},ms);}function stopBeat(){clearInterval(beatTimer);beatTimer=null;}setHue(0);setIntensity(0.6);if(ctrl){ctrl.addEventListener('input',e=>{startBeat(e.target.value);});}if(reset){reset.addEventListener('click',()=>{ctrl.value=120;setIntensity(0.6);startBeat(120);});}const audio=document.getElementById('audio-el');if(audio){audio.addEventListener('play',()=>{startBeat(ctrl.value||120);});audio.addEventListener('pause',stopBeat);}});
+</script>
 </body>
 </html>
