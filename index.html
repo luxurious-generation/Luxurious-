@@ -3115,5 +3115,160 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     document.getElementById('bg-input').value='';
 });
 </script>
+
+<style>
+/* Theme colors */
+:root{
+    --primary-dark:#09090B;
+    --accent-gold:#E2C08D;
+}
+
+/* Container for library controls */
+#view-library{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.5rem;
+    padding:0.5rem;
+    background:var(--primary-dark);
+    color:#fff;
+}
+
+/* Buttons */
+#view-library button{
+    background:var(--accent-gold);
+    border:none;
+    color:#000;
+    padding:0.4rem 0.8rem;
+    border-radius:4px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* Input for background URL */
+#view-library input[type="text"]{
+    flex:1 1 auto;
+    padding:0.4rem;
+    border:1px solid var(--accent-gold);
+    border-radius:4px;
+    background:#fff;
+    color:#000;
+}
+
+/* Overlay for dark background effect */
+#bg-dark-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    pointer-events:none;
+    opacity:0;
+    transition:opacity 0.3s ease;
+    z-index:1;
+}
+
+/* Simple progress bar */
+#fp-seek{
+    width:100%;
+    height:4px;
+    background:#555;
+    cursor:pointer;
+    position:relative;
+}
+#fp-seek .progress{
+    height:100%;
+    background:var(--accent-gold);
+    width:0%;
+}
+</style>
+
+<div id="view-library">
+    <input type="text" id="bg-input" placeholder="URL gambar latar belakang">
+    <button id="bg-change-btn">Ubah Latar</button>
+    <button id="bg-reset-btn">Reset Latar</button>
+    <button id="bg-control">Toggle Overlay</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const bgInput=document.getElementById('bg-input');
+    const bgChangeBtn=document.getElementById('bg-change-btn');
+    const bgResetBtn=document.getElementById('bg-reset-btn');
+    const bgControl=document.getElementById('bg-control');
+    const bgOverlay=document.getElementById('bg-dark-overlay');
+    const body=document.body;
+
+    const defaultBg=body.style.backgroundImage||'';
+    const defaultOverlayOpacity='0';
+
+    bgChangeBtn.addEventListener('click',function(){
+        const url=bgInput.value.trim();
+        if(url){
+            body.style.backgroundImage=`url('${url}')`;
+            body.style.backgroundSize='cover';
+            body.style.backgroundPosition='center';
+        }
+    });
+
+    bgResetBtn.addEventListener('click',function(){
+        body.style.backgroundImage=defaultBg;
+        bgInput.value='';
+    });
+
+    bgControl.addEventListener('click',function(){
+        if(bgOverlay.style.opacity==='1'){
+            bgOverlay.style.opacity='0';
+        }else{
+            bgOverlay.style.opacity='1';
+        }
+    });
+
+    /* Audio player controls */
+    const audio=document.getElementById('audio-el');
+    const playBtn=document.getElementById('fp-play');
+    const prevBtn=document.getElementById('fp-prev');
+    const nextBtn=document.getElementById('fp-next');
+    const seekBar=document.getElementById('fp-seek');
+
+    if(audio && playBtn && seekBar){
+        playBtn.addEventListener('click',function(){
+            if(audio.paused){
+                audio.play();
+                playBtn.textContent='Pause';
+            }else{
+                audio.pause();
+                playBtn.textContent='Play';
+            }
+        });
+
+        audio.addEventListener('timeupdate',function(){
+            const percent=(audio.currentTime/audio.duration)*100;
+            const progress=document.querySelector('#fp-seek .progress');
+            if(progress){
+                progress.style.width=percent+'%';
+            }
+        });
+
+        seekBar.addEventListener('click',function(e){
+            const rect=seekBar.getBoundingClientRect();
+            const clickPos=e.clientX-rect.left;
+            const percent=clickPos/rect.width;
+            audio.currentTime=percent*audio.duration;
+        });
+
+        if(prevBtn){
+            prevBtn.addEventListener('click',function(){
+                const event=new CustomEvent('track-change',{detail:{direction:'prev'}});
+                document.dispatchEvent(event);
+            });
+        }
+
+        if(nextBtn){
+            nextBtn.addEventListener('click',function(){
+                const event=new CustomEvent('track-change',{detail:{direction:'next'}});
+                document.dispatchEvent(event);
+            });
+        }
+    }
+});
+</script>
 </body>
 </html>
