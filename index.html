@@ -3014,5 +3014,106 @@ document.addEventListener('DOMContentLoaded',function(){
     });
 });
 </script>
+
+<style>
+/* Dark theme for mini‑player and bottom navigation */
+#mini-player,
+#bottom-nav {
+    background-color:#111 !important;
+    color:#fff !important;
+}
+
+/* Ensure text and icons are visible */
+#mini-player a,
+#bottom-nav a,
+#mini-player span,
+#bottom-nav span {
+    color:#fff !important;
+}
+
+/* Remove all CSS animations and LED‑RGB borders */
+*,
+*::before,
+*::after {
+    animation:none !important;
+    transition:none !important;
+    box-shadow:none !important;
+    outline:none !important;
+}
+
+/* Hide any LED‑RGB border elements if they use a known class */
+.led-rgb-border,
+.led-border,
+.rgb-outline {
+    display:none !important;
+}
+
+/* Background change UI */
+#view-library {
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.5rem;
+    align-items:center;
+    margin-top:1rem;
+}
+#bg-change-btn,
+#bg-reset-btn {
+    padding:0.4rem 0.8rem;
+    background:#2c2c2c;
+    color:#fff;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+    font-size:0.9rem;
+}
+#bg-change-btn:hover,
+#bg-reset-btn:hover {
+    background:#444;
+}
+#bg-input {
+    display:none;
+}
+
+/* Dark transparent overlay for background images */
+#bg-dark-overlay {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    pointer-events:none;
+    z-index:-1;
+}
+</style>
+
+<div id="view-library">
+    <button id="bg-change-btn">🖼️ Ganti Background</button>
+    <input type="file" accept="image/*" id="bg-input">
+    <button id="bg-reset-btn">Reset Background</button>
+</div>
+
+<script>
+document.getElementById('bg-change-btn').addEventListener('click',function(){document.getElementById('bg-input').click();});
+document.getElementById('bg-input').addEventListener('change',function(e){
+    var file=e.target.files[0];
+    if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+        document.body.style.backgroundImage='url('+ev.target.result+')';
+        document.body.style.backgroundSize='cover';
+        document.body.style.backgroundPosition='center';
+        if(!document.getElementById('bg-dark-overlay')){
+            var overlay=document.createElement('div');
+            overlay.id='bg-dark-overlay';
+            document.body.appendChild(overlay);
+        }
+    };
+    reader.readAsDataURL(file);
+});
+document.getElementById('bg-reset-btn').addEventListener('click',function(){
+    document.body.style.backgroundImage='';
+    var overlay=document.getElementById('bg-dark-overlay');
+    if(overlay){overlay.parentNode.removeChild(overlay);}
+    document.getElementById('bg-input').value='';
+});
+</script>
 </body>
 </html>
