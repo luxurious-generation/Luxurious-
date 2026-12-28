@@ -2392,5 +2392,118 @@ document.addEventListener('DOMContentLoaded',()=>{
     resizeCanvas();
 })();
 </script>
+
+<style>
+  .now-playing{
+    font-family:Arial,sans-serif;
+    background:#09090B;
+    color:#E2C08D;
+    padding:20px;
+    max-width:480px;
+    margin:auto;
+    border-radius:12px;
+    box-sizing:border-box;
+  }
+  .now-playing .top-bar{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .now-playing .controls,
+  .now-playing .extra-bar{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    margin-bottom:16px;
+  }
+  .now-playing .btn{
+    background:none;
+    border:none;
+    color:#E2C08D;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border-radius:8px;
+    transition:background 0.2s;
+  }
+  .now-playing .btn:hover{
+    background:rgba(226,192,141,0.15);
+  }
+  .now-playing .close-btn,
+  .now-playing .like-btn{
+    width:44px;
+    height:44px;
+    font-size:20px;
+  }
+  .now-playing .play-btn{
+    width:72px;
+    height:72px;
+    font-size:28px;
+  }
+  .now-playing .prev-btn,
+  .now-playing .next-btn{
+    width:52px;
+    height:52px;
+    font-size:22px;
+  }
+  .now-playing .extra-bar .btn{
+    padding:8px 12px;
+    font-size:14px;
+    border-radius:6px;
+  }
+  .now-playing .extra-bar .active{
+    background:#E2C08D;
+    color:#09090B;
+  }
+</style>
+
+<div class="now-playing">
+  <div class="top-bar">
+    <button class="btn close-btn" aria-label="Close"><span class="icon">✖️</span></button>
+    <button class="btn like-btn" aria-label="Like"><span class="icon">❤️</span></button>
+  </div>
+  <div class="controls">
+    <button class="btn prev-btn" aria-label="Previous"><span class="icon">⏮️</span></button>
+    <button class="btn play-btn" aria-label="Play"><span class="icon">▶️</span></button>
+    <button class="btn next-btn" aria-label="Next"><span class="icon">⏭️</span></button>
+  </div>
+  <div class="extra-bar">
+    <button class="btn shuffle-btn" aria-label="Shuffle">Shuffle</button>
+    <button class="btn repeat-btn" aria-label="Repeat">Repeat</button>
+    <button class="btn remix-btn" aria-label="Studio Remix">🎛️ Studio Remix</button>
+    <button class="btn lyrics-btn" aria-label="Lyrics">📜 Lirik</button>
+  </div>
+</div>
+
+<script>
+  const nowPlaying = document.querySelector('.now-playing');
+  const closeBtn = nowPlaying.querySelector('.close-btn');
+  const likeBtn = nowPlaying.querySelector('.like-btn');
+  const playBtn = nowPlaying.querySelector('.play-btn');
+  const prevBtn = nowPlaying.querySelector('.prev-btn');
+  const nextBtn = nowPlaying.querySelector('.next-btn');
+  const shuffleBtn = nowPlaying.querySelector('.shuffle-btn');
+  const repeatBtn = nowPlaying.querySelector('.repeat-btn');
+  const remixBtn = nowPlaying.querySelector('.remix-btn');
+  const lyricsBtn = nowPlaying.querySelector('.lyrics-btn');
+
+  closeBtn.addEventListener('click',()=>nowPlaying.style.display='none');
+  likeBtn.addEventListener('click',()=>likeBtn.classList.toggle('active'));
+  playBtn.addEventListener('click',()=>{
+    const icon = playBtn.querySelector('.icon');
+    if(icon.textContent==='▶️'){
+      icon.textContent='⏸️';
+    }else{
+      icon.textContent='▶️';
+    }
+  });
+  prevBtn.addEventListener('click',()=>console.log('Previous track'));
+  nextBtn.addEventListener('click',()=>console.log('Next track'));
+  shuffleBtn.addEventListener('click',()=>shuffleBtn.classList.toggle('active'));
+  repeatBtn.addEventListener('click',()=>repeatBtn.classList.toggle('active'));
+  remixBtn.addEventListener('click',()=>alert('Effect panel: Slowed+Reverb, Nightcore, Bass Boost'));
+  lyricsBtn.addEventListener('click',()=>lyricsBtn.classList.toggle('active'));
+</script>
 </body>
 </html>
