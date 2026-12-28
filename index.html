@@ -2693,5 +2693,215 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+
+<style>
+/* Full‑screen Now Playing player */
+#full-player {
+  position: fixed;
+  inset: 0;
+  background: rgba(9,9,11,0.95);
+  color: #E2C08D;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 60px;               /* leave space for top‑left header */
+  z-index: 9999;
+}
+#full-player.show {
+  display: flex;
+}
+#full-player img {
+  max-width: 80vw;
+  max-height: 40vh;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+#full-player .info {
+  margin: 1rem 0;
+  text-align: center;
+}
+#full-player .info h2 {
+  margin: 0.2rem 0;
+  font-size: 1.8rem;
+}
+#full-player .info p {
+  margin: 0;
+  font-size: 1.2rem;
+  opacity: 0.8;
+}
+#full-player .controls {
+  display: flex;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+#full-player .controls button {
+  background: none;
+  border: none;
+  color: #E2C08D;
+  font-size: 2rem;
+  cursor: pointer;
+}
+#full-player .progress {
+  width: 80%;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#full-player .progress input[type=range] {
+  flex: 1;
+}
+#full-player .close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  color: #E2C08D;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+</style>
+
+<div id="full-player">
+  <button class="close-btn" id="fp-close">✕</button>
+  <img id="fp-cover" src="" alt="Cover">
+  <div class="info">
+    <h2 id="fp-title"></h2>
+    <p id="fp-artist"></p>
+  </div>
+  <div class="progress">
+    <span id="fp-cur">0:00</span>
+    <input type="range" id="fp-seek" min="0" max="100" value="0">
+    <span id="fp-dur">0:00</span>
+  </div>
+  <div class="controls">
+    <button id="fp-prev">⏮️</button>
+    <button id="fp-play">▶️</button>
+    <button id="fp-next">⏭️</button>
+  </div>
+  <audio id="audio-el"></audio>
+</div>
+
+<script>
+(() => {
+  const player = document.getElementById('full-player');
+  const coverImg = document.getElementById('fp-cover');
+  const titleEl = document.getElementById('fp-title');
+  const artistEl = document.getElementById('fp-artist');
+  const audio = document.getElementById('audio-el');
+  const playBtn = document.getElementById('fp-play');
+  const prevBtn = document.getElementById('fp-prev');
+  const nextBtn = document.getElementById('fp-next');
+  const closeBtn = document.getElementById('fp-close');
+  const seekBar = document.getElementById('fp-seek');
+  const curTimeEl = document.getElementById('fp-cur');
+  const durTimeEl = document.getElementById('fp-dur');
+
+  let playlist = [];
+  let currentIndex = -1;
+
+  const formatTime = sec => {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const loadTrack = async (track) => {
+    titleEl.textContent = track.title;
+    artistEl.textContent = track.artist;
+    coverImg.src = track.cover || '';
+    audio.src = '';
+    try {
+      const query = encodeURIComponent(`${track.title} ${track.artist}`);
+      const resp = await fetch(`https://pipedapi.kavin.rocks/search?q=${query}&filter=music_songs`);
+      const data = await resp.json();
+      if (data.results && data.results.length) {
+        const best = data.results[0];
+        audio.src = best.url;
+      } else {
+        console.warn('No result from Piped API');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    audio.load();
+    audio.play();
+    playBtn.textContent = '⏸️';
+  };
+
+  const openPlayer = (track) => {
+    if (!track) return;
+    player.classList.add('show');
+    loadTrack(track);
+  };
+
+  const closePlayer = () => {
+    player.classList.remove('show');
+    audio.pause();
+    audio.currentTime = 0;
+    playBtn.textContent = '▶️';
+  };
+
+  const togglePlay = () => {
+    if (audio.paused) {
+      audio.play();
+      playBtn.textContent = '⏸️';
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶️';
+    }
+  };
+
+  const updateProgress = () => {
+    const percent = (audio.currentTime / audio.duration) * 100;
+    seekBar.value = percent || 0;
+    curTimeEl.textContent = formatTime(audio.currentTime);
+    durTimeEl.textContent = formatTime(audio.duration);
+  };
+
+  const seek = (e) => {
+    const percent = e.target.value;
+    if (audio.duration) {
+      audio.currentTime = (percent / 100) * audio.duration;
+    }
+  };
+
+  const navigate = (step) => {
+    if (!playlist.length) return;
+    currentIndex = (currentIndex + step + playlist.length) % playlist.length;
+    openPlayer(playlist[currentIndex]);
+  };
+
+  // Event listeners
+  playBtn.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', () => navigate(-1));
+  nextBtn.addEventListener('click', () => navigate(1));
+  closeBtn.addEventListener('click', closePlayer);
+  audio.addEventListener('timeupdate', updateProgress);
+  audio.addEventListener('ended', () => navigate(1));
+  seekBar.addEventListener('input', seek);
+
+  // Card click handling
+  const cards = document.querySelectorAll('.quick-card, .viral-card');
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const title = card.dataset.title || card.querySelector('.title')?.textContent?.trim() || '';
+      const artist = card.dataset.artist || card.querySelector('.artist')?.textContent?.trim() || '';
+      const cover = card.dataset.cover || card.querySelector('img')?.src || '';
+      const track = { title, artist, cover };
+      // Build playlist from all cards (optional)
+      playlist = Array.from(cards).map(c => ({
+        title: c.dataset.title || c.querySelector('.title')?.textContent?.trim() || '',
+        artist: c.dataset.artist || c.querySelector('.artist')?.textContent?.trim() || '',
+        cover: c.dataset.cover || c.querySelector('img')?.src || ''
+      })).filter(t => t.title);
+      currentIndex = playlist.findIndex(t => t.title === title && t.artist === artist);
+      openPlayer(track);
+    });
+  });
+})();
+</script>
 </body>
 </html>
