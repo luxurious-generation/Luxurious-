@@ -3475,5 +3475,22 @@ document.addEventListener('DOMContentLoaded',function(){
     document.addEventListener('bpm-update',e=>{adjustGradient(e.detail.bpm||120);});
 });
 </script>
+
+<style>
+#atmo-canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:999;
+    display:none;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('atmo-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');let w,h;function sz(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}sz();addEventListener('resize',sz);let bpm=120;let period=60/bpm;let start;let raf;function render(t){if(!start)start=t;const e=(t-start)/1000;const p=(e%period)/period;const r=Math.sin(p*Math.PI)*(Math.min(w,h)*0.3)+20;ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(226,192,141,0.6)';ctx.beginPath();ctx.arc(w/2,h/2,r,0,2*Math.PI);ctx.fill();raf=requestAnimationFrame(render);}function startVis(){if(raf)return;start=performance.now();raf=requestAnimationFrame(render);canvas.style.display='block';}function stopVis(){if(!raf)return;cancelAnimationFrame(raf);raf=null;ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}document.getElementById('bg-change-btn').addEventListener('click',()=>{canvas.style.display==='block'?stopVis():startVis();});addEventListener('bpm-update',e=>{bpm=e.detail.bpm||120;period=60/bpm;});});
+</script>
 </body>
 </html>
