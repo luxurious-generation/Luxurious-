@@ -3713,5 +3713,52 @@ document.addEventListener('show-dj-recommendations',()=>{overlay.style.display='
 document.addEventListener('hide-dj-recommendations',()=>{overlay.style.display='none';});
 });
 </script>
+
+<style>
+#atmo-canvas{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    z-index:10;
+    background:#141418;
+}
+#atmo-pill{
+    position:fixed;
+    bottom:1rem;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(20,20,24,0.8);
+    color:#E2C08D;
+    padding:0.5rem 1rem;
+    border-radius:2rem;
+    font-family:Arial,Helvetica,sans-serif;
+    z-index:20;
+}
+#atmo-pill-txt{
+    font-size:0.9rem;
+}
+</style>
+
+<canvas id="atmo-canvas"></canvas>
+<div id="atmo-pill"><span id="atmo-pill-txt">Mood Sync</span></div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('atmo-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');let width,height;function resize(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;}
+window.addEventListener('resize',resize);resize();
+let hue=0;let intensity=0;let bpm=120;
+function draw(){ctx.clearRect(0,0,width,height);const grad=ctx.createRadialGradient(width/2,height/2,0,width/2,height/2,Math.max(width,height)/2);
+grad.addColorStop(0,`hsla(${hue},80%,60%,${0.2+intensity*0.3})`);
+grad.addColorStop(1,`hsla(${(hue+180)%360},80%,20%,0)`);
+ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
+requestAnimationFrame(draw);
+}
+draw();
+function updateHue(){hue=(hue+ (bpm/60))%360;}
+setInterval(updateHue,1000);
+const rgbBox=document.getElementById('clean-rgb-box');if(rgbBox){const observer=new MutationObserver(()=>{const style=window.getComputedStyle(rgbBox);const col=style.backgroundColor;const m=col.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);if(m){intensity=(parseInt(m[1])+parseInt(m[2])+parseInt(m[3]))/765;}});observer.observe(rgbBox,{attributes:true,attributeFilter:['style','class']});}
+const bgInput=document.getElementById('bg-input');if(bgInput){bgInput.addEventListener('input',e=>{const val=parseInt(e.target.value,10)||120;bpm=val;});}
+const audio=document.getElementById('audio-el');if(audio){audio.addEventListener('play',()=>{bpm=parseInt(document.getElementById('bg-control')?.value)||120;});audio.addEventListener('ratechange',()=>{bpm=parseInt(document.getElementById('bg-control')?.value)||120;});}
+});
+</script>
 </body>
 </html>
