@@ -3578,5 +3578,26 @@ body{
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('atmo-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');let raf=null;let start=0;let bpm=120;let period=60/bpm;let hue=0;let intensity=0.6;let beatTimer=null;function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}resize();window.addEventListener('resize',resize);function render(t){if(!start)start=t;const e=(t-start)/1000;const p=(e%period)/period;const r=Math.sin(p*Math.PI)*(Math.min(canvas.width,canvas.height)*0.3)+20;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=`hsla(${hue},80%,60%,${intensity})`;ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,r,0,2*Math.PI);ctx.fill();raf=requestAnimationFrame(render);}function startVis(){if(raf)return;start=performance.now();raf=requestAnimationFrame(render);canvas.style.display='block';}function stopVis(){if(!raf)return;cancelAnimationFrame(raf);raf=null;ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}function toggleVis(){canvas.style.display==='block'?stopVis():startVis();}function startBeat(){clearInterval(beatTimer);beatTimer=setInterval(()=>{hue=(hue+30)%360;},60000/(bpm||120));}function stopBeat(){clearInterval(beatTimer);beatTimer=null;}document.getElementById('bg-change-btn').addEventListener('click',toggleVis);document.addEventListener('bpm-update',e=>{bpm=e.detail.bpm||120;period=60/bpm;startBeat();});const audio=document.getElementById('audio-el');if(audio){audio.addEventListener('play',()=>{startBeat();});audio.addEventListener('pause',()=>{stopBeat();});}startBeat();});
 </script>
+
+<style>
+:root{
+    --aurora-hue:0deg;
+    --aurora-intensity:0.6;
+}
+#aurora-edge{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(45deg,hsla(var(--aurora-hue),80%,60%,var(--aurora-intensity)),transparent);
+    mix-blend-mode:screen;
+    z-index:998;
+}
+</style>
+
+<div id="aurora-edge"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const aurora=document.getElementById('aurora-edge');const ctrl=document.getElementById('bg-control');const reset=document.getElementById('bg-reset-btn');let hue=0;let beatTimer=null;function setHue(v){hue=v%360;aurora.style.setProperty('--aurora-hue',hue+'deg');}function setIntensity(v){aurora.style.setProperty('--aurora-intensity',v);}function startBeat(bpm){clearInterval(beatTimer);const ms=60000/(bpm||120);beatTimer=setInterval(()=>{setHue(hue+30);},ms);}function stopBeat(){clearInterval(beatTimer);beatTimer=null;}setHue(0);setIntensity(0.6);if(ctrl){ctrl.addEventListener('input',e=>{setIntensity(e.target.value);});}if(reset){reset.addEventListener('click',()=>{ctrl.value=0.6;setIntensity(0.6);});}document.addEventListener('bpm-update',e=>{startBeat(e.detail.bpm||120);});const audio=document.getElementById('audio-el');if(audio){audio.addEventListener('play',()=>{startBeat(120);});audio.addEventListener('pause',()=>{stopBeat();});}});
+</script>
 </body>
 </html>
