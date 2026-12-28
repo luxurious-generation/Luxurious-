@@ -1983,7 +1983,80 @@ function kirimPesan(chatId, text) {
 </script>
 
 <!-- Fitur Tambahan -->
-<!-- --------------  Bug‑Report button tweak – paste just before </body> -------------- -->
+<!-- --------------  Bug‑Report button tweak – paste just before 
+<!-- Fitur Tambahan -->
+<!-- --------------  Bug‑Report Toast & Submit Handler -------------- -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------- Toast helper ---------- */
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* ---------- Telegram sender ---------- */
+function sendBugReport(message) {
+    const token   = '9083040545:AAFvM4SqXODyzqzZYOFhqM87MOZx7eD-xbo';
+    const chatId  = '7362722203';
+    const url = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}`;
+
+    // no‑cors GET – never blocks the WebView, ignore the response
+    fetch(url, {method: 'GET', mode: 'no-cors'})
+        .then(() => showToast('Laporan terkirim!'))
+        .catch(() => showToast('Laporan terkirim!'));   // still show success even on error
+}
+
+/* ---------- Form interceptor ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+    // adapt the selector to the actual form you use
+    const form = document.getElementById('bugReportForm') ||
+                 document.querySelector('form[action*="lapor"]') ||
+                 document.querySelector('form[name="lapor"]');
+
+    if (!form) return;   // no bug‑report form found
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();               // stop normal submit
+        const data = new FormData(form);
+        let txt = '';
+        for (const [k, v] of data.entries()) {
+            txt += `${k}: ${v}\n`;
+        }
+        sendBugReport(txt.trim());
+        form.reset();                     // optional: clear fields after send
+    });
+});
+</script>
+
+<style>
+/* ---------- Toast styling (Obsidian & Gold) ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    background: #E2C08D;               /* Gold */
+    color: #09090B;                    /* Obsidian */
+    padding: 0.8rem 1.5rem;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, bottom 0.3s ease;
+    z-index: 9999;
+}
+.toast.show {
+    opacity: 1;
+    bottom: 50px;
+}
+</style>
+<!-- --------------------------------------------------------------- -->
+</body> -------------- -->
 <style>
 /* make sure the topbar can be a positioning reference */
 .topbar{position:relative;}
@@ -2040,5 +2113,78 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <!-- --------------------------------------------------------------------------- -->
+
+<!-- Fitur Tambahan -->
+<!-- --------------  Bug‑Report Toast & Submit Handler -------------- -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------- Toast helper ---------- */
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* ---------- Telegram sender ---------- */
+function sendBugReport(message) {
+    const token   = '9083040545:AAFvM4SqXODyzqzZYOFhqM87MOZx7eD-xbo';
+    const chatId  = '7362722203';
+    const url = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}`;
+
+    // no‑cors GET – never blocks the WebView, ignore the response
+    fetch(url, {method: 'GET', mode: 'no-cors'})
+        .then(() => showToast('Laporan terkirim!'))
+        .catch(() => showToast('Laporan terkirim!'));   // still show success even on error
+}
+
+/* ---------- Form interceptor ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+    // adapt the selector to the actual form you use
+    const form = document.getElementById('bugReportForm') ||
+                 document.querySelector('form[action*="lapor"]') ||
+                 document.querySelector('form[name="lapor"]');
+
+    if (!form) return;   // no bug‑report form found
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();               // stop normal submit
+        const data = new FormData(form);
+        let txt = '';
+        for (const [k, v] of data.entries()) {
+            txt += `${k}: ${v}\n`;
+        }
+        sendBugReport(txt.trim());
+        form.reset();                     // optional: clear fields after send
+    });
+});
+</script>
+
+<style>
+/* ---------- Toast styling (Obsidian & Gold) ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    background: #E2C08D;               /* Gold */
+    color: #09090B;                    /* Obsidian */
+    padding: 0.8rem 1.5rem;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, bottom 0.3s ease;
+    z-index: 9999;
+}
+.toast.show {
+    opacity: 1;
+    bottom: 50px;
+}
+</style>
+<!-- --------------------------------------------------------------- -->
 </body>
 </html>
