@@ -1772,5 +1772,234 @@ function kirimPesan(chatId, text) {
 
 
 <style>#btn-lapor{position:fixed;top:58px;right:14px;z-index:90;background:#14120f;border:1px solid #E2C08D;color:#E2C08D;padding:7px 13px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}#mod-lapor{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px}#mod-lapor.open{display:flex}.lbox{background:#121215;border:1px solid #E2C08D;border-radius:18px;padding:20px;width:100%;max-width:350px;color:#fff}.lbox input,.lbox textarea{width:100%;background:#1c1c21;border:1px solid #444;color:#fff;padding:10px;border-radius:10px;margin:6px 0 12px}.lbtn{width:100%;background:#E2C08D;color:#16130E;border:none;padding:11px;border-radius:10px;font-weight:700}</style><button id="btn-lapor" onclick="document.getElementById('mod-lapor').classList.add('open')">🐞 Lapor Bug</button><div id="mod-lapor" onclick="if(event.target===this)this.classList.remove('open')"><div class="lbox"><h3 style="color:#E2C08D;margin-bottom:10px">🐞 Lapor Masalah</h3><input id="lnama" placeholder="Nama kamu"/><textarea id="lisi" rows="3" placeholder="Jelaskan masalah..."></textarea><button class="lbtn" onclick="kirimLap()">Kirim Laporan</button></div></div><script>function kirimLap(){var n=document.getElementById("lnama").value||"Anonim";var m=document.getElementById("lisi").value.trim();if(!m)return alert("Isi masalah dulu!");var url="https://api.telegram.org/bot9083040545:AAFvM4SqXODyzqzZYOFhqM87MOZx7eD-xbo/sendMessage?chat_id=7362722203&text="+encodeURIComponent("🚨 LAPORAN BUG APK\n👤 Nama: "+n+"\n📝 Masalah: "+m);new Image().src=url;document.getElementById("mod-lapor").classList.remove("open");document.getElementById("lisi").value="";alert("✅ Laporan terkirim ke Telegram Pribadi!")}</script>
+
+<!-- Fitur Tambahan -->
+<!-- -------------- LED SETTINGS BUTTON & MODAL (place just before </body>) -------------- -->
+<style>
+  /* 1️⃣  Override LED bar thickness & add a strong neon glow */
+  .led-bar {
+    border-width: 5px !important;               /* make it thicker */
+    box-shadow: 0 0 8px 2px var(--led-color, #ff00ff),
+                0 0 16px 4px var(--led-color, #ff00ff) !important; /* neon glow */
+    transition: border-width .2s, box‑shadow .2s;
+  }
+
+  /* 2️⃣  Floating “LED” button */
+  .led-settings-btn {
+    position: fixed;
+    top: 12px;                 /* adjust if you have a bug‑report button */
+    left: 12px;
+    z-index: 9999;
+    background: #09090B;
+    color: #E2C08D;
+    border: 2px solid #E2C08D;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 0 6px #E2C08D;
+    transition: background .2s, color .2s;
+  }
+  .led-settings-btn:hover {
+    background: #E2C08D;
+    color: #09090B;
+  }
+
+  /* 3️⃣  Modal overlay & window */
+  .led-modal {
+    display: none;                     /* hidden by default */
+    position: fixed;
+    inset: 0;
+    background: rgba(9,9,11,.85);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    z-index: 9998;
+  }
+  .led-modal.active { display: flex; }
+
+  .led-modal .modal-content {
+    background: #09090B;
+    color: #E2C08D;
+    padding: 20px 24px;
+    border-radius: 8px;
+    width: 320px;
+    max-width: 90%;
+    box-shadow: 0 0 12px #E2C08D;
+    position: relative;
+  }
+  .led-modal h2 { margin-top:0; font-size:1.2rem; }
+  .led-modal label { display:block; margin:12px 0 4px; }
+  .led-modal input[type=range] { width:100%; }
+  .led-modal .close-btn {
+    position:absolute; top:8px; right:10px;
+    background:none; border:none; color:#E2C08D;
+    font-size:1.2rem; cursor:pointer;
+  }
+
+  /* 4️⃣  LED mode classes – you can adapt these to your existing animation */
+  .led-mode-rainbow .led-bar { --led-color:#ff00ff; animation: rainbow 3s linear infinite; }
+  .led-mode-obsidian .led-bar { --led-color:#09090B; animation:none; }
+  .led-mode-gold .led-bar { --led-color:#E2C08D; animation:none; }
+  .led-mode-cyan .led-bar { --led-color:#00ffff; animation: pulse 2s ease-in-out infinite; }
+  .led-mode-pink .led-bar { --led-color:#ff66aa; animation: pulse 2s ease-in-out infinite; }
+
+  @keyframes rainbow {
+    0%   { --led-color:#ff0000; }
+    16%  { --led-color:#ff7f00; }
+    33%  { --led-color:#ffff00; }
+    50%  { --led-color:#00ff00; }
+    66%  { --led-color:#0000ff; }
+    83%  { --led-color:#8b00ff; }
+    100% { --led-color:#ff0000; }
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; }
+    50%     { opacity:.5; }
+  }
+</style>
+
+<button class="led-settings-btn" id="openLedSettings">🎨 LED</button>
+
+<div class="led-modal" id="ledModal">
+  <div class="modal-content">
+    <button class="close-btn" id="closeLedSettings">&times;</button>
+    <h2>Pengaturan LED RGB</h2>
+
+    <!-- Toggle On/Off -->
+    <label>
+      <input type="checkbox" id="ledToggle"> Aktifkan LED
+    </label>
+
+    <!-- Mode selector -->
+    <label for="ledModeSelect">Mode Warna</label>
+    <select id="ledModeSelect">
+      <option value="rainbow">Rainbow RGB</option>
+      <option value="obsidian">Obsidian Gold</option>
+      <option value="gold">Obsidian Gold</option>
+      <option value="cyan">Neon Cyan</option>
+      <option value="pink">Sunset Pink</option>
+    </select>
+
+    <!-- Thickness / Brightness slider -->
+    <label for="ledThickness">Ketebalan / Kecerahan (2‑10 px)</label>
+    <input type="range" id="ledThickness" min="2" max="10" step="1">
+
+    <!-- Speed slider -->
+    <label for="ledSpeed">Kecepatan Animasi (0.5‑3 ×)</label>
+    <input type="range" id="ledSpeed" min="0.5" max="3" step="0.1">
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById('ledModal');
+    const openBtn = document.getElementById('openLedSettings');
+    const closeBtn = document.getElementById('closeLedSettings');
+
+    const toggle = document.getElementById('ledToggle');
+    const modeSelect = document.getElementById('ledModeSelect');
+    const thicknessSlider = document.getElementById('ledThickness');
+    const speedSlider = document.getElementById('ledSpeed');
+
+    const STORAGE_KEY = 'ledSettings';
+
+    // ----- Helper: apply settings to the page -----
+    function applySettings(settings) {
+      // 1️⃣ LED on/off
+      document.body.classList.toggle('led-off', !settings.enabled);
+      // 2️⃣ Mode (add class to body, remove previous mode classes)
+      document.body.classList.remove(
+        'led-mode-rainbow',
+        'led-mode-obsidian',
+        'led-mode-gold',
+        'led-mode-cyan',
+        'led-mode-pink'
+      );
+      document.body.classList.add('led-mode-' + settings.mode);
+
+      // 3️⃣ Thickness / brightness (border‑width & box‑shadow spread)
+      const bars = document.querySelectorAll('.led-bar');
+      bars.forEach(bar => {
+        bar.style.borderWidth = settings.thickness + 'px';
+        // adjust glow intensity proportionally
+        const glow = Math.max(2, settings.thickness);
+        bar.style.boxShadow = `0 0 ${glow * 2}px ${glow}px var(--led-color, #ff00ff)`;
+      });
+
+      // 4️⃣ Animation speed (change CSS animation‑duration)
+      bars.forEach(bar => {
+        const cur = getComputedStyle(bar).animationDuration;
+        if (cur && cur !== '0s') {
+          const base = parseFloat(cur);
+          bar.style.animationDuration = (base / settings.speed) + 's';
+        }
+      });
+    }
+
+    // ----- Load saved settings or defaults -----
+    function loadSettings() {
+      const defaults = {
+        enabled: true,
+        mode: 'rainbow',
+        thickness: 5,
+        speed: 1
+      };
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : defaults;
+    }
+
+    // ----- Save settings -----
+    function saveSettings(settings) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    }
+
+    // ----- Sync UI controls with settings -----
+    function syncUI(settings) {
+      toggle.checked = settings.enabled;
+      modeSelect.value = settings.mode;
+      thicknessSlider.value = settings.thickness;
+      speedSlider.value = settings.speed;
+    }
+
+    // ----- Initialize -----
+    const settings = loadSettings();
+    syncUI(settings);
+    applySettings(settings);
+
+    // ----- Event listeners -----
+    openBtn.addEventListener('click', () => modal.classList.add('active'));
+    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+
+    // Close modal when clicking outside content
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+
+    toggle.addEventListener('change', () => {
+      settings.enabled = toggle.checked;
+      applySettings(settings);
+      saveSettings(settings);
+    });
+
+    modeSelect.addEventListener('change', () => {
+      settings.mode = modeSelect.value;
+      applySettings(settings);
+      saveSettings(settings);
+    });
+
+    thicknessSlider.addEventListener('input', () => {
+      settings.thickness = parseInt(thicknessSlider.value, 10);
+      applySettings(settings);
+      saveSettings(settings);
+    });
+
+    speedSlider.addEventListener('input', () => {
+      settings.speed = parseFloat(speedSlider.value);
+      applySettings(settings);
+      saveSettings(settings);
+    });
+  })();
+</script>
 </body>
 </html>
