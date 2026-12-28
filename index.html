@@ -1856,5 +1856,98 @@ function kirimPesan(chatId, text) {
     setAurora('gold');
 })();
 </script>
+
+<!-- Fitur Tambahan -->
+<style>
+/* Icon scaling */
+.nav-btn svg,
+.topbar svg,
+.weather-card svg {
+    width: 24px !important;
+    height: 24px !important;
+    stroke-width: 2.2 !important;
+}
+
+/* Ensure top‑bar icons are clear */
+.topbar .icon,
+.topbar .nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Neon LED border for cards and mini‑player */
+.glass,
+.quick-card,
+.viral-card,
+#mini-player {
+    position: relative;
+    border: 2.5px solid transparent;
+    border-radius: 12px;
+    box-sizing: border-box;
+    animation: auroraBorder 6s linear infinite;
+}
+
+/* Neon glow */
+.glass::before,
+.quick-card::before,
+.viral-card::before,
+#mini-player::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: linear-gradient(45deg,
+        #00ffff,
+        #8a2be2,
+        #ff69b4,
+        #e2c08d);
+    background-size: 400% 400%;
+    animation: auroraGlow 8s ease infinite;
+    z-index: -1;
+    filter: blur(6px);
+}
+
+/* Border gradient animation */
+@keyframes auroraBorder {
+    0%   { border-image: linear-gradient(45deg, #00ffff, #8a2be2, #ff69b4, #e2c08d) 1; }
+    50%  { border-image: linear-gradient(45deg, #ff69b4, #e2c08d, #00ffff, #8a2be2) 1; }
+    100% { border-image: linear-gradient(45deg, #00ffff, #8a2be2, #ff69b4, #e2c08d) 1; }
+}
+
+/* Glow animation */
+@keyframes auroraGlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Theme colors */
+body {
+    background: #09090B;
+    color: #E2C08D;
+}
+.topbar {
+    background: #09090B;
+    color: #E2C08D;
+}
+</style>
+
+<button id="aurora-toggle" style="position:absolute;right:20px;top:55px;background:#E2C08D;color:#09090B;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;">Aurora</button>
+
+<script>
+document.getElementById('aurora-toggle').addEventListener('click', function(){
+    document.body.classList.toggle('aurora-off');
+    if(document.body.classList.contains('aurora-off')){
+        const elems = document.querySelectorAll('.glass,.quick-card,.viral-card,#mini-player');
+        elems.forEach(el=>{el.style.animation='none';el.querySelector('::before')?.style.animation='none';});
+        this.textContent='Aurora';
+    }else{
+        const elems = document.querySelectorAll('.glass,.quick-card,.viral-card,#mini-player');
+        elems.forEach(el=>{el.style.animation='auroraBorder 6s linear infinite';});
+        this.textContent='Stop';
+    }
+});
+</script>
 </body>
 </html>
