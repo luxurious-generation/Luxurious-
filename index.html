@@ -2606,5 +2606,57 @@ function kirimPesan(chatId, text) {
   audioEl.addEventListener('durationchange', updateDurationDisplay);
 })();
 </script>
+
+<style>
+#aurora-edge{
+    padding:14px 8px 10px 8px;
+    border-radius:34px;
+    box-shadow:inset 0 0 30px rgba(155,93,229,0.65);
+}
+#clean-rgb-box .rgb-animation-btn{
+    margin:4px;
+    padding:6px 12px;
+    background:#E2C08D;
+    color:#09090B;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+}
+#clean-rgb-box .rgb-animation-btn.active{
+    background:#09090B;
+    color:#E2C08D;
+}
+</style>
+
+<div id="rgb-animation-settings">
+    <div style="font-weight:bold;margin-bottom:6px;">✨ Jenis Animasi LED RGB</div>
+    <div style="display:flex;flex-wrap:wrap;">
+        <button type="button" class="rgb-animation-btn">Mengalir Halus</button>
+        <button type="button" class="rgb-animation-btn">Bernapas</button>
+        <button type="button" class="rgb-animation-btn">Kilat Neon</button>
+        <button type="button" class="rgb-animation-btn">Pelangi Cepat</button>
+        <button type="button" class="rgb-animation-btn">Ombak Emas</button>
+        <button type="button" class="rgb-animation-btn">Diam Elegan</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    var box=document.querySelector('#clean-rgb-box');
+    if(!box){return;}
+    var settings=document.getElementById('rgb-animation-settings');
+    box.appendChild(settings);
+    var buttons=box.querySelectorAll('.rgb-animation-btn');
+    buttons.forEach(function(btn){
+        btn.addEventListener('click',function(){
+            buttons.forEach(function(b){b.classList.remove('active');});
+            btn.classList.add('active');
+            var ev=new CustomEvent('rgbAnimationChange',{detail:{type:btn.textContent}});
+            document.dispatchEvent(ev);
+        });
+    });
+});
+</script>
 </body>
 </html>
