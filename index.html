@@ -2106,5 +2106,126 @@ function kirimPesan(chatId, text) {
 </script>
 
 <style>:root{--bg:#070B19!important;--gold:#38BDF8!important}body{background:#070B19!important}</style>
+
+<style>
+#hidden-yt-player{position:absolute;width:1px;height:1px;left:-9999px;}
+</style>
+
+<div id="view-library">
+  <div id="hidden-yt-player"></div>
+</div>
+
+<script>
+(() => {
+  const pipedAPIs = [
+    'https://pipedapi.kavin.rocks',
+    'https://pipedapi.tokhmi.xyz',
+    'https://api.piped.yt'
+  ];
+  const invidiousAPI = 'https://inv.nadeko.net';
+  const searchInput = document.querySelector('#custom-search-enhancement');
+  const searchBtn = document.querySelector('#clear-search');
+
+  async function fetchWithTimeout(url, options = {}, timeout = 4000) {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeout);
+    try {
+      const resp = await fetch(url, { ...options, signal: controller.signal });
+      clearTimeout(id);
+      if (!resp.ok) return null;
+      return await resp.json();
+    } catch {
+      return null;
+    }
+  }
+
+  async function tryPiped(query) {
+    const promises = pipedAPIs.map(api => fetchWithTimeout(`${api}/search?q=${encodeURIComponent(query)}`));
+    const results = await Promise.all(promises);
+    for (const data of results) {
+      if (data && data.results && data.results.length) {
+        const video = data.results[0];
+        if (video && video.url) return {type:'piped', url:video.url, videoId:video.id};
+      }
+    }
+    return null;
+  }
+
+  async function tryInvidious(query) {
+    const search = await fetchWithTimeout(`${invidiousAPI}/api/v1/search?q=${encodeURIComponent(query)}`);
+    if (search && search.length) {
+      const videoId = search[0].videoId;
+      const details = await fetchWithTimeout(`${invidiousAPI}/api/v1/videos/${videoId}`);
+      if (details && details.adaptiveFormats) {
+        const audio = details.adaptiveFormats.find(f => f.type && f.type.includes('audio'));
+        if (audio && audio.url) return {type:'invidious', url:audio.url, videoId};
+      }
+    }
+    return null;
+  }
+
+  function loadYouTubeAPI() {
+    return new Promise(resolve => {
+      if (window.YT && window.YT.Player) {
+        resolve();
+        return;
+      }
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      const first = document.getElementsByTagName('script')[0];
+      first.parentNode.insertBefore(tag, first);
+      window.onYouTubeIframeAPIReady = () => resolve();
+    });
+  }
+
+  async function tryYouTube(videoId) {
+    await loadYouTubeAPI();
+    return new Promise(resolve => {
+      const container = document.getElementById('hidden-yt-player');
+      const player = new YT.Player(container, {
+        height: '1',
+        width: '1',
+        videoId,
+        playerVars: {autoplay:1, controls:0, modestbranding:1, rel:0},
+        events: {
+          onReady: e => e.target.playVideo(),
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.PLAYING) resolve({type:'youtube', player});
+          }
+        }
+      });
+    });
+  }
+
+  async function getFullAudio(query) {
+    const piped = await tryPiped(query);
+    if (piped) return piped;
+    const inv = await tryInvidious(query);
+    if (inv) return inv;
+    if (inv && inv.videoId) {
+      const yt = await tryYouTube(inv.videoId);
+      return yt;
+    }
+    return null;
+  }
+
+  if (searchBtn && searchInput) {
+    searchBtn.addEventListener('click', async e => {
+      e.preventDefault();
+      const q = searchInput.value.trim();
+      if (!q) return;
+      const result = await getFullAudio(q);
+      if (!result) return;
+      const audioEl = document.getElementById('audio-el');
+      if (audioEl) {
+        if (result.type !== 'youtube') {
+          audioEl.src = result.url;
+          audioEl.play();
+        }
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
