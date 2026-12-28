@@ -2871,47 +2871,5 @@ document.addEventListener('DOMContentLoaded',function(){
     }
 });
 </script>
-
-<style>
-:root{
-  --bg-color:#ffffff;
-  --text-color:#212121;
-  --box-bg:#ffffff;
-  --box-shadow:0 2px 8px rgba(0,0,0,0.1);
-}
-body{
-  background:var(--bg-color)!important;
-  color:var(--text-color)!important;
-}
-#lyrics-box,.lyrics-container,.lyric-box{
-  background:var(--box-bg)!important;
-  box-shadow:var(--box-shadow)!important;
-  color:var(--text-color)!important;
-}
-#view-library button,#view-library .icon{
-  color:var(--text-color)!important;
-}
-svg,img.icon{
-  filter:brightness(0) saturate(100%) contrast(100%)!important;
-}
-.led-border,.rgb-line,.rgb-effect,.led-effect{
-  display:none!important;
-}
-</style>
-
-<script>
-document.addEventListener('DOMContentLoaded',function(){
-  var nodes=document.querySelectorAll('section,div,article');
-  for(var i=0;i<nodes.length;i++){
-    if(nodes[i].textContent&&nodes[i].textContent.indexOf('✨ Jenis Animasi LED RGB')!==-1){
-      nodes[i].parentNode.removeChild(nodes[i]);
-    }
-  }
-  var led=document.querySelectorAll('.led-border,.rgb-line,.rgb-effect,.led-effect');
-  for(var j=0;j<led.length;j++){
-    led[j].style.display='none';
-  }
-});
-</script>
 </body>
 </html>
