@@ -2452,5 +2452,159 @@ function kirimPesan(chatId, text) {
     audioEl.addEventListener('durationchange',updateDurationDisplay);
 })();
 </script>
+
+<!-- Perbaikan pada script pertama: tutup kurung yang tepat dan pastikan berada dalam fungsi async -->
+<script>
+(async function(){   /* <-- tambahkan IIFE async */
+  // ... kode lain sebelum bagian ini ...
+
+  try {
+    var r2 = await fetch(u_it + "?term=" + encodeURIComponent(title + " " + artist) + "&media=music&limit=1");
+    var j2 = await r2.json();
+    if (j2 && j2.results && j2.results[0]) streamUrl = j2.results[0].previewUrl;
+  } catch (e) {
+    console.error('Error fetching preview URL:', e);
+  }   // <-- tutup try‑catch, tidak ada kurung ekstra
+
+  if (streamUrl) {
+    a.pause();
+    a.src = streamUrl;
+    a.load();
+    a.play().catch(function () { });
+  }
+
+  // ... kode lain setelahnya ...
+
+  document.addEventListener("click", function (e) {
+    var card = e.target.closest(".quick-card, [data-real-title]");
+    if (!card) {
+      var row = e.target.closest("div");
+      if (row && row.parentElement && row.parentElement.style && row.parentElement.style.gridTemplateColumns) {
+        card = row;
+      }
+    }
+    if (!card) return;
+    var img = card.querySelector("img");
+    var texts = Array.from(card.querySelectorAll("div,span,p,h4")).filter(function (el) {
+      return el.children.length === 0 && el.textContent.trim().length > 1;
+    });
+    if (img && texts.length >= 2) {
+      var t = texts[0].textContent.trim();
+      var ar = texts[1].textContent.trim();
+      var ignore = ["Pilihan Kilat", "Grid 2 Kolom", "Semua Mood", "Viral", "Golden Chill", "Deep Focus", "Bunyi", "Sudah"];
+      if (ignore.indexOf(t) === -1 && t.length < 45) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        playRealTrack(t, ar, img.src);
+      }
+    }
+  }, true);
+})();
+</script>
+
+<!-- Hapus CSS yang tidak valid -->
+<style>
+/* preload diatur lewat atribut HTML, bukan CSS */
+#view-library audio {
+    /* tidak ada properti preload di CSS */
+}
+</style>
+
+<div id="full-stream-handler" style="display:none;"></div>
+
+<script>
+(function () {
+  const viewLib = document.getElementById('view-library');
+  if (!viewLib) return;
+  const audioEl = document.getElementById('audio-el') || viewLib.querySelector('audio');
+  if (!audioEl) return;
+  audioEl.setAttribute('preload', 'auto');
+
+  const durationElements = [
+    document.querySelector('#mini-player .duration'),
+    document.querySelector('#full-player .duration')
+  ].filter(Boolean);
+
+  async function fetchAudiusFullUrl(query) {
+    try {
+      const searchUrl = `https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&limit=1`;
+      const res = await fetch(searchUrl);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || !data.data || !data.data.length) return null;
+      const trackId = data.data[0].id;
+      return `https://discoveryprovider.audius.co/v1/tracks/${trackId}/stream`;
+    } catch (e) {
+      console.error('Audius fetch error:', e);
+      return null;
+    }
+  }
+
+  async function fetchPipedFullUrl(query) {
+    try {
+      const searchUrl = `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&type=track&limit=1`;
+      const res = await fetch(searchUrl);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || !data.results || !data.results.length) return null;
+      return data.results[0].url;
+    } catch (e) {
+      console.error('Piped fetch error:', e);
+      return null;
+    }
+  }
+
+  async function getFullStreamUrl(title, artist) {
+    const query = `${title} ${artist}`;
+    let url = await fetchAudiusFullUrl(query);
+    if (url) return url;
+    url = await fetchPipedFullUrl(query);
+    return url;
+  }
+
+  function updateDurationDisplay() {
+    const dur = audioEl.duration;
+    if (isNaN(dur)) return;
+    const mins = Math.floor(dur / 60);
+    const secs = Math.floor(dur % 60).toString().padStart(2, '0');
+    const txt = `${mins}:${secs}`;
+    durationElements.forEach(el => el.textContent = txt);
+  }
+
+  function replaceSource(fullUrl) {
+    if (!fullUrl) {
+      console.warn('Tidak ada URL stream yang ditemukan.');
+      return;
+    }
+    audioEl.src = fullUrl;
+    audioEl.load();
+    audioEl.play().catch(() => { });
+  }
+
+  function handleTrackSelection(title, artist) {
+    getFullStreamUrl(title, artist).then(fullUrl => replaceSource(fullUrl));
+  }
+
+  const observer = new MutationObserver(muts => {
+    muts.forEach(m => {
+      const added = m.addedNodes;
+      added.forEach(node => {
+        if (node.nodeType !== 1) return;
+        const trackBtn = node.querySelector('[data-track-title]');
+        if (trackBtn) {
+          const title = trackBtn.getAttribute('data-track-title') || '';
+          const artist = trackBtn.getAttribute('data-track-artist') || '';
+          handleTrackSelection(title, artist);
+        }
+      });
+    });
+  });
+
+  observer.observe(viewLib, { childList: true, subtree: true });
+
+  audioEl.addEventListener('loadedmetadata', updateDurationDisplay);
+  audioEl.addEventListener('durationchange', updateDurationDisplay);
+})();
+</script>
 </body>
 </html>
