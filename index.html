@@ -2298,5 +2298,69 @@ function kirimPesan(chatId, text) {
   setTimeout(upgradeNowPlaying,600);
 })();
 </script>
+<script id="kilat-click-master">
+(function(){
+  var u_aud = "https://" + "discoveryprovider.audius" + ".co/v1/tracks";
+  var u_it = "https://" + "itunes.apple" + ".com/search";
+
+  async function playRealTrack(title, artist, art){
+    document.querySelectorAll("#mp-title,.mp-title,#np-title,.np-title,#lux-t").forEach(function(x){ x.textContent = title; });
+    document.querySelectorAll("#mp-artist,.mp-artist,#np-artist,.np-artist,#lux-a").forEach(function(x){ x.textContent = artist; });
+    document.querySelectorAll("#mini-player img,#now-playing img,#np-art,.np-art,#lux-art").forEach(function(x){ if(art) x.src = art; });
+
+    var a = document.querySelector("audio");
+    if(!a){ a = document.createElement("audio"); a.id = "master-audio"; document.body.appendChild(a); }
+
+    var streamUrl = "";
+    try {
+      var r = await fetch(u_aud + "/search?query=" + encodeURIComponent(title + " " + artist) + "&limit=1");
+      var j = await r.json();
+      if(j && j.data && j.data[0] && j.data[0].id){
+        streamUrl = u_aud + "/" + j.data[0].id + "/stream";
+      }
+    } catch(e){}
+
+    if(!streamUrl){
+      try {
+        var r2 = await fetch(u_it + "?term=" + encodeURIComponent(title + " " + artist) + "&media=music&limit=1");
+        var j2 = await r2.json();
+        if(j2 && j2.results && j2.results[0]) streamUrl = j2.results[0].previewUrl;
+      } catch(e){}
+    }
+
+    if(streamUrl){
+      a.pause();
+      a.src = streamUrl;
+      a.load();
+      a.play().catch(function(){});
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    var card = e.target.closest(".quick-card, [data-real-title]");
+    if(!card){
+      var row = e.target.closest("div");
+      if(row && row.parentElement && row.parentElement.style && row.parentElement.style.gridTemplateColumns){
+        card = row;
+      }
+    }
+    if(!card) return;
+    var img = card.querySelector("img");
+    var texts = Array.from(card.querySelectorAll("div,span,p,h4")).filter(function(el){
+      return el.children.length === 0 && el.textContent.trim().length > 1;
+    });
+    if(img && texts.length >= 2){
+      var t = texts[0].textContent.trim();
+      var ar = texts[1].textContent.trim();
+      var ignore = ["Pilihan Kilat","Grid 2 Kolom","Semua Mood","Viral","Golden Chill","Deep Focus","Bunyi","Sudah"];
+      if(ignore.indexOf(t) === -1 && t.length < 45){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        playRealTrack(t, ar, img.src);
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
