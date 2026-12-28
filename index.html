@@ -1,0 +1,181 @@
+
+<style>
+  body{
+    margin:0;
+    background:#09090B;
+    font-family:sans-serif;
+    color:#E2C08D;
+    overflow:hidden;
+  }
+  #now-playing{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1rem;
+    padding:2rem;
+    box-sizing:border-box;
+  }
+  .album-frame{
+    position:relative;
+    width:260px;
+    height:260px;
+  }
+  .aurora{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:radial-gradient(circle at 50% 50%,rgba(226,192,141,.2),transparent 70%);
+    animation:auroraPulse 4s ease-in-out infinite;
+    pointer-events:none;
+  }
+  .vinyl{
+    position:absolute;
+    inset:10px;
+    border-radius:50%;
+    background:#000 url('https://via.placeholder.com/240') center/cover no-repeat;
+    animation:spin 12s linear infinite;
+    box-shadow:0 0 20px rgba(226,192,141,.6);
+  }
+  @keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+  @keyframes auroraPulse{
+    0%,100%{transform:scale(0.95);opacity:.6;}
+    50%{transform:scale(1.05);opacity:1;}
+  }
+  .track-info{
+    text-align:center;
+  }
+  #title{
+    margin:0;
+    font-size:2rem;
+  }
+  #artist{
+    margin:0;
+    font-size:1.2rem;
+    opacity:.8;
+  }
+  #lyrics{
+    width:80%;
+    max-width:800px;
+    height:2rem;
+    overflow:hidden;
+    text-align:center;
+    font-size:1.4rem;
+    white-space:nowrap;
+  }
+  #lyrics span{
+    display:inline-block;
+    transition:transform .3s ease;
+  }
+  #visualizer{
+    width:90%;
+    max-width:900px;
+    height:80px;
+    background:transparent;
+  }
+</style>
+
+<div id="now-playing">
+  <div class="album-frame">
+    <div class="aurora"></div>
+    <div class="vinyl"></div>
+  </div>
+  <div class="track-info">
+    <h2 id="title">Dreamscape</h2>
+    <p id="artist">Nebula Echoes</p>
+  </div>
+  <div id="lyrics"></div>
+  <canvas id="visualizer"></canvas>
+</div>
+
+<audio id="audio" src="YOUR_AUDIO_FILE.mp3" crossorigin="anonymous"></audio>
+
+<script>
+  const audio = document.getElementById('audio');
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const source = ctx.createMediaElementSource(audio);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 256;
+  source.connect(analyser);
+  analyser.connect(ctx.destination);
+  const bufferLength = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+  const canvas = document.getElementById('visualizer');
+  const canvasCtx = canvas.getContext('2d');
+
+  function resizeCanvas(){
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+  }
+  window.addEventListener('resize',resizeCanvas);
+  resizeCanvas();
+
+  function drawVisualizer(){
+    if(audio.paused){
+      requestAnimationFrame(drawVisualizer);
+      return;
+    }
+    analyser.getByteFrequencyData(dataArray);
+    canvasCtx.clearRect(0,0,canvas.width,canvas.height);
+    const barWidth = (canvas.width / bufferLength) * 0.6;
+    let x = 0;
+    for(let i=0;i<bufferLength;i++){
+      const barHeight = dataArray[i]/255 * canvas.height;
+      const hue = 45 + (dataArray[i]/255)*30; // goldish
+      canvasCtx.fillStyle = `hsl(${hue},70%,60%)`;
+      canvasCtx.fillRect(x,canvas.height-barHeight,barWidth,barHeight);
+      x+=barWidth+2;
+    }
+    requestAnimationFrame(drawVisualizer);
+  }
+
+  // Lyric data (time in seconds)
+  const lyrics = [
+    {t:0,  txt:""},
+    {t:5,  txt:"Floating through the night"},
+    {t:10, txt:"Stars align, a silent rite"},
+    {t:15, txt:"Echoes whisper in the wind"},
+    {t:20, txt:"Dreams awaken, hearts rescind"},
+    {t:25, txt:""},
+    {t:30, txt:"(Instrumental)"},
+    {t:35, txt:""},
+    {t:40, txt:"Return to the sunrise glow"},
+    {t:45, txt:"Morning paints the world below"},
+    {t:50, txt:""},
+    {t:55, txt:"Endless loops of time"},
+    {t:60, txt:"Forever in this rhyme"}
+  ];
+  const lyricDiv = document.getElementById('lyrics');
+
+  function updateLyric(){
+    const current = audio.currentTime;
+    let line = "";
+    for(let i=lyrics.length-1;i>=0;i--){
+      if(current>=lyrics[i].t){
+        line = lyrics[i].txt;
+        break;
+      }
+    }
+    lyricDiv.innerHTML = `<span>${line}</span>`;
+    requestAnimationFrame(updateLyric);
+  }
+
+  // Start everything when user interacts (required for AudioContext)
+  function init(){
+    if(ctx.state === 'suspended'){
+      ctx.resume();
+    }
+    drawVisualizer();
+    updateLyric();
+    document.removeEventListener('click',init);
+    document.removeEventListener('keydown',init);
+  }
+  document.addEventListener('click',init);
+  document.addEventListener('keydown',init);
+</script>
