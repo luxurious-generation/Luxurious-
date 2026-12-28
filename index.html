@@ -2234,5 +2234,69 @@ function kirimPesan(chatId, text) {
 
 <style>#aurora-edge{pointer-events:none!important}.quick-card,[onclick]{pointer-events:auto!important;cursor:pointer!important}</style><script id="full-audio-engine">(async function(){try{var r=await fetch("https://discoveryprovider.audius.co/v1/tracks/trending?limit=6");var j=await r.json();var tracks=(j&&j.data)||[];if(!tracks.length)return;var targets=["Velvet Champagne","Midnight Crown Viral","Bogor Rain & Keys","Sapphire Penthouse","Amethyst Silk Drift","Obsidian Horizon"];var nodes=Array.from(document.querySelectorAll("*"));targets.forEach(function(name,idx){var tr=tracks[idx];if(!tr)return;var el=nodes.find(function(n){return n.children.length===0&&n.textContent.trim()===name});if(!el)return;var card=el.closest("[onclick]")||el.parentElement.parentElement;var art=(tr.artwork&&(tr.artwork["480x480"]||tr.artwork["150x150"]))||"";var stream="https://"+"discoveryprovider.audius"+".co/v1/tracks/"+tr.id+"/stream";var oldArt=card.querySelector("img,svg");if(oldArt&&art){var im=document.createElement("img");im.src=art;im.style.cssText="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0";oldArt.replaceWith(im)}var sub=el.nextElementSibling;el.textContent=tr.title;if(sub&&tr.user)sub.textContent=tr.user.name;card.addEventListener("click",function(){setTimeout(function(){var a=document.querySelector("audio");if(a){a.src=stream;a.load();a.play().catch(function(){})}document.querySelectorAll("#mp-title,.mp-title,#np-title,.np-title").forEach(function(x){x.textContent=tr.title});document.querySelectorAll("#mp-artist,.mp-artist,#np-artist,.np-artist").forEach(function(x){x.textContent=tr.user.name});document.querySelectorAll("#mini-player img,#now-playing img,#np-art,.np-art").forEach(function(x){if(art)x.src=art})},80)},true)})}catch(e){}})();</script>
 <script id="kilat-real-hits">(function(){var queries=["Bernadya Satu Bulan","Bruno Mars Die With A Smile","Mahalini Sial","Tulus Hati Hati di Jalan","Nadhif Basalamah Penjaga Hati","Sabrina Carpenter Espresso"];async function replaceKilat(){var allEls=Array.from(document.querySelectorAll("*"));var targets=["Velvet Champagne","Midnight Crown Viral","Bogor Rain & Keys","Sapphire Penthouse","Amethyst Silk Drift","Obsidian Horizon"];for(var i=0;i<targets.length;i++){var titleNode=allEls.find(function(el){return el.children.length===0&&el.textContent.trim()===targets[i]});if(!titleNode)continue;var card=titleNode.closest("[onclick]")||titleNode.parentElement.parentElement;try{var r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(queries[i])+"&media=music&limit=1");var j=await r.json();var tr=j&&j.results&&j.results[0];if(tr&&card){var artUrl=tr.artworkUrl100.replace("100x100bb","300x300bb");var artBox=card.querySelector("img,svg,.art,.cover,[style*=background]")||card.firstElementChild;if(artBox){var im=document.createElement("img");im.src=artUrl;im.style.cssText="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0";artBox.replaceWith(im)}var artistNode=titleNode.nextElementSibling;titleNode.textContent=tr.trackName;if(artistNode)artistNode.textContent=tr.artistName;card.onclick=function(e){e.stopPropagation();var a=document.querySelector("audio");if(a){a.src=tr.previewUrl;a.play().catch(function(){})}document.querySelectorAll("#mp-title,.mp-title,#np-title,.np-title").forEach(function(x){x.textContent=tr.trackName});document.querySelectorAll("#mp-artist,.mp-artist,#np-artist,.np-artist").forEach(function(x){x.textContent=tr.artistName});document.querySelectorAll("#mini-player img,#now-playing img").forEach(function(x){x.src=artUrl})}}}catch(e){}}}setTimeout(replaceKilat,500);setTimeout(replaceKilat,1800)})();</script>
+<style id="lux-vinyl-ui">
+.lux-card-player{background:linear-gradient(160deg,#151713 0%,#0c0d0b 60%,#16140f 100%);border:1px solid rgba(226,192,141,.28);border-radius:26px;padding:18px 16px;margin:10px 0;box-shadow:0 18px 40px rgba(0,0,0,.65);position:relative}
+.lux-top-badges{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.lux-badge{background:rgba(226,192,141,.1);border:1px solid rgba(226,192,141,.32);color:#E2C08D;font-size:11px;font-weight:600;padding:6px 12px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.lux-vinyl-stage{width:210px;height:210px;margin:6px auto 20px;position:relative;display:flex;align-items:center;justify-content:center}
+.lux-vinyl-disc{width:210px;height:210px;border-radius:50%;background:repeating-radial-gradient(#111 0,#111 3px,#1c1c1e 4px,#111 5px);box-shadow:0 12px 30px rgba(0,0,0,.8),inset 0 0 0 2px rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;animation:luxSpin 14s linear infinite;animation-play-state:paused;transition:all .4s ease}
+.lux-vinyl-disc.playing{animation-play-state:running}
+.lux-vinyl-disc.square-mode{border-radius:20px;animation:none!important;background:#18181b}
+.lux-vinyl-art{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #E2C08D;box-shadow:0 0 15px rgba(0,0,0,.7);transition:all .4s ease}
+.lux-vinyl-disc.square-mode .lux-vinyl-art{width:196px;height:196px;border-radius:16px;border-width:1px}
+.lux-vinyl-hole{width:14px;height:14px;border-radius:50%;background:#0c0d0b;border:2px solid #E2C08D;position:absolute;z-index:3}
+.lux-vinyl-disc.square-mode .lux-vinyl-hole{display:none}
+@keyframes luxSpin{100%{transform:rotate(360deg)}}
+.lux-meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.lux-song-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#F5F2EB;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.lux-song-artist{font-size:13.5px;color:#B8B0A0;margin-top:3px}
+.lux-song-genre{font-size:11.5px;color:#7C766A;margin-top:2px}
+.lux-heart-btn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid rgba(226,192,141,.28);color:#E2C08D;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.lux-prog-wrap{margin:10px 0 16px}
+.lux-range{width:100%;accent-color:#E2C08D;height:4px;cursor:pointer}
+.lux-time-row{display:flex;justify-content:space-between;font-size:11px;color:#9A9284;margin-top:6px;font-variant-numeric:tabular-nums}
+.lux-ctrl-row{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 16px}
+.lux-btn-sm{width:38px;height:38px;border-radius:50%;background:transparent;border:none;color:#A8A092;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lux-btn-md{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#F5F2EB;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lux-btn-play{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#E2C08D,#C69C5E);border:none;color:#12100C;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(226,192,141,.35);cursor:pointer}
+.lux-foot-bar{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.lux-vol-row,.lux-sleep-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#9A9284}
+.lux-sleep-chip{background:#18181c;border:1px solid rgba(255,255,255,.1);color:#B8B0A0;padding:4px 9px;border-radius:8px;font-size:10.5px;cursor:pointer}
+.lux-sleep-chip.act{background:#E2C08D;color:#12100C;font-weight:700;border-color:#E2C08D}
+</style>
+<script id="lux-vinyl-ui">
+(function(){
+  function upgradeNowPlaying(){
+    var np=document.querySelector("#now-playing,#full-player,[id*=player-modal],[class*=now-playing]");
+    if(!np||document.getElementById("lux-card-player"))return;
+    var card=document.createElement("div");
+    card.id="lux-card-player";
+    card.className="lux-card-player";
+    card.innerHTML="<div class='lux-top-badges'><span class='lux-badge'>Audius Full</span><button class='lux-badge' id='lux-style-toggle'>◉ Gaya: Vinyl Berputar</button></div><div class='lux-vinyl-stage'><div class='lux-vinyl-disc playing' id='lux-disc'><img class='lux-vinyl-art' id='lux-art' src=''><div class='lux-vinyl-hole'></div></div></div><div class='lux-meta-row'><div><div class='lux-song-title' id='lux-t'>Luxurious Audio</div><div class='lux-song-artist' id='lux-a'>Studio HI-FI</div><div class='lux-song-genre'>Lossless Stream</div></div><button class='lux-heart-btn' id='lux-fav'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'/></svg></button></div><div class='lux-prog-wrap'><input type='range' class='lux-range' id='lux-seek' value='0' min='0' max='100'><div class='lux-time-row'><span id='lux-cur'>00:00</span><span id='lux-dur'>03:30</span></div></div><div class='lux-ctrl-row'><button class='lux-btn-sm' onclick='document.querySelector("[id*=shuffle],[class*=shuffle]")?.click()'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><polyline points='16 3 21 3 21 8'/><line x1='4' y1='20' x2='21' y2='3'/><polyline points='21 16 21 21 16 21'/><line x1='15' y1='15' x2='21' y2='21'/></svg></button><button class='lux-btn-md' onclick='document.querySelector("[id*=prev],[class*=prev]")?.click()'><svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor'><polygon points='19 20 9 12 19 4 19 20'/><rect x='5' y='4' width='2' height='16'/></svg></button><button class='lux-btn-play' id='lux-play-btn'><svg width='26' height='26' viewBox='0 0 24 24' fill='currentColor'><rect x='6' y='4' width='4' height='16'/><rect x='14' y='4' width='4' height='16'/></svg></button><button class='lux-btn-md' onclick='document.querySelector("[id*=next],[class*=next]")?.click()'><svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor'><polygon points='5 4 15 12 5 20 5 4'/><rect x='17' y='4' width='2' height='16'/></svg></button><button class='lux-btn-sm' onclick='document.querySelector("[id*=repeat],[class*=repeat]")?.click()'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><polyline points='17 1 21 5 17 9'/><path d='M3 11V9a4 4 0 0 1 4-4h14'/><polyline points='7 23 3 19 7 15'/><path d='M21 13v2a4 4 0 0 1-4 4H3'/></svg></button></div><div class='lux-foot-bar'><div class='lux-vol-row'><span>🔊</span><input type='range' class='lux-range' id='lux-vol' value='85' min='0' max='100'><span id='lux-vol-txt'>85%</span></div><div class='lux-sleep-row'><span>Sleep:</span><button class='lux-sleep-chip act' data-min='0'>Off</button><button class='lux-sleep-chip' data-min='15'>15m</button><button class='lux-sleep-chip' data-min='30'>30m</button><button class='lux-sleep-chip' data-min='60'>60m</button></div></div>";
+    Array.from(np.children).forEach(function(ch,idx){if(idx>0)ch.style.display="none"});
+    np.appendChild(card);
+    var disc=document.getElementById("lux-disc"), tog=document.getElementById("lux-style-toggle");
+    tog.onclick=function(){disc.classList.toggle("square-mode");tog.textContent=disc.classList.contains("square-mode")?"▣ Gaya: Album Penuh":"◉ Gaya: Vinyl Berputar"};
+    var fav=document.getElementById("lux-fav");
+    fav.onclick=function(){var svg=fav.querySelector("svg");var filled=svg.getAttribute("fill")==="#E2C08D";svg.setAttribute("fill",filled?"none":"#E2C08D")};
+    var pb=document.getElementById("lux-play-btn");
+    pb.onclick=function(){var a=document.querySelector("audio");if(!a)return;if(a.paused){a.play();disc.classList.add("playing")}else{a.pause();disc.classList.remove("playing")}};
+    var vol=document.getElementById("lux-vol");
+    vol.oninput=function(){var a=document.querySelector("audio");if(a)a.volume=this.value/100;document.getElementById("lux-vol-txt").textContent=this.value+"%"};
+    var seek=document.getElementById("lux-seek");
+    seek.oninput=function(){var a=document.querySelector("audio");if(a&&a.duration)a.currentTime=(this.value/100)*a.duration};
+    var sleepTimer=null;
+    document.querySelectorAll(".lux-sleep-chip").forEach(function(b){b.onclick=function(){document.querySelectorAll(".lux-sleep-chip").forEach(function(x){x.classList.remove("act")});b.classList.add("act");clearTimeout(sleepTimer);var m=parseInt(b.getAttribute("data-min"));if(m>0)sleepTimer=setTimeout(function(){var a=document.querySelector("audio");if(a)a.pause()},m*60000)}});
+    setInterval(function(){
+      var a=document.querySelector("audio"),t=document.querySelector("#mp-title,.mp-title,#np-title,.np-title"),ar=document.querySelector("#mp-artist,.mp-artist,#np-artist,.np-artist"),im=document.querySelector("#mini-player img");
+      if(t)document.getElementById("lux-t").textContent=t.textContent;
+      if(ar)document.getElementById("lux-a").textContent=ar.textContent;
+      if(im&&im.src)document.getElementById("lux-art").src=im.src;
+      if(a){if(a.paused)disc.classList.remove("playing");else disc.classList.add("playing");if(a.duration&&!isNaN(a.duration)){seek.value=(a.currentTime/a.duration)*100;var f=function(s){var m=Math.floor(s/60),sc=Math.floor(s%60);return(m<10?"0":"")+m+":"+(sc<10?"0":"")+sc};document.getElementById("lux-cur").textContent=f(a.currentTime);document.getElementById("lux-dur").textContent=f(a.duration)}}
+    },400);
+  }
+  setTimeout(upgradeNowPlaying,600);
+})();
+</script>
 </body>
 </html>
