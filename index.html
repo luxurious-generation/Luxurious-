@@ -2976,5 +2976,43 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
+<style>
+/* Hapus selector :contains yang tidak valid */
+button[data-label="Jenis Animasi LED RGB"],
+.btn[data-label="Jenis Animasi LED RGB"] {
+    display:none !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    // Sembunyikan tombol “Jenis Animasi LED RGB” dengan JavaScript
+    var btn = Array.from(document.querySelectorAll('button, .btn')).find(function(b){
+        return /Jenis Animasi LED RGB/i.test(b.textContent);
+    });
+    if (btn) {
+        btn.style.display = 'none';
+        // Jika tombol masih diperlukan di #view-library, pindahkan ke sana
+        var viewLib = document.getElementById('view-library');
+        if (viewLib) viewLib.appendChild(btn);
+    }
+
+    // Hide any remaining LED/RGB elements by generic selectors
+    var selectors = [
+        '[id*="rgb"]',
+        '.led-effect',
+        '.rgb-border',
+        '.glow-border',
+        '.animation-select',
+        '.animation-control'
+    ];
+    selectors.forEach(function(sel){
+        document.querySelectorAll(sel).forEach(function(el){
+            el.style.display='none';
+        });
+    });
+});
+</script>
 </body>
 </html>
