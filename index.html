@@ -2608,5 +2608,184 @@ document.addEventListener('DOMContentLoaded',function(){
     setLed(!audio.paused && !audio.ended);
 });
 </script>
+
+<script>
+/* ==================== Audio Stream Handler ==================== */
+(() => {
+    const audioEl = document.getElementById('audio-el');
+    const viewLib = document.getElementById('view-library');
+    const durationElements = document.querySelectorAll('#fp-dur, #fp-cur');
+
+    if (!audioEl || !viewLib) return;
+
+    async function fetchAudiusFullUrl(query) {
+        try {
+            const res = await fetch(`https://api.audius.co/v1/search/tracks?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+            if (data && data.data && data.data.length) {
+                return data.data[0].streamUrl;
+            }
+        } catch (e) {
+            console.error('Audius fetch error:', e);
+        }
+        return null;
+    }
+
+    async function fetchPipedFullUrl(query) {
+        try {
+            const res = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+            if (data && data.results && data.results.length) {
+                return data.results[0].url;
+            }
+        } catch (e) {
+            console.error('Piped fetch error:', e);
+        }
+        return null;
+    }
+
+    async function getFullStreamUrl(title, artist) {
+        const query = `${title} ${artist}`;
+        let url = await fetchAudiusFullUrl(query);
+        if (url) return url;
+        return await fetchPipedFullUrl(query);
+    }
+
+    function updateDurationDisplay() {
+        const dur = audioEl.duration;
+        if (isNaN(dur)) return;
+        const mins = Math.floor(dur / 60);
+        const secs = Math.floor(dur % 60).toString().padStart(2, '0');
+        const txt = `${mins}:${secs}`;
+        durationElements.forEach(el => el.textContent = txt);
+    }
+
+    function replaceSource(fullUrl) {
+        if (!fullUrl) {
+            console.warn('Tidak ada URL stream yang ditemukan.');
+            return;
+        }
+        audioEl.src = fullUrl;
+        audioEl.load();
+        audioEl.play().catch(() => {});
+    }
+
+    function handleTrackSelection(title, artist) {
+        getFullStreamUrl(title, artist).then(fullUrl => replaceSource(fullUrl));
+    }
+
+    const observer = new MutationObserver(muts => {
+        muts.forEach(m => {
+            m.addedNodes.forEach(node => {
+                if (node.nodeType !== 1) return;
+                const trackBtn = node.querySelector('[data-track-title]');
+                if (trackBtn) {
+                    const title = trackBtn.getAttribute('data-track-title') || '';
+                    const artist = trackBtn.getAttribute('data-track-artist') || '';
+                    handleTrackSelection(title, artist);
+                }
+            });
+        });
+    });
+
+    observer.observe(viewLib, { childList: true, subtree: true });
+    audioEl.addEventListener('loadedmetadata', updateDurationDisplay);
+    audioEl.addEventListener('durationchange', updateDurationDisplay);
+})();
+</script>
+
+<style>
+#aurora-edge{
+    padding:14px 8px 10px 8px;
+    border-radius:34px;
+    box-shadow:inset 0 0 30px rgba(155,93,229,0.65);
+}
+#clean-rgb-box .rgb-animation-btn{
+    margin:4px;
+    padding:6px 12px;
+    background:#E2C08D;
+    color:#09090B;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+}
+#clean-rgb-box .rgb-animation-btn.active{
+    background:#09090B;
+    color:#E2C08D;
+}
+#view-library{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:8px;
+}
+.led{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#555;
+    box-shadow:0 0 4px #000;
+    transition:background 0.3s,box-shadow 0.3s;
+}
+.led.on{
+    background:#0f0;
+    box-shadow:0 0 6px #0f0;
+}
+</style>
+
+<div id="rgb-animation-settings">
+    <div style="font-weight:bold;margin-bottom:6px;">✨ Jenis Animasi LED RGB</div>
+    <div style="display:flex;flex-wrap:wrap;">
+        <button type="button" class="rgb-animation-btn">Mengalir Halus</button>
+        <button type="button" class="rgb-animation-btn">Bernapas</button>
+        <button type="button" class="rgb-animation-btn">Kilat Neon</button>
+        <button type="button" class="rgb-animation-btn">Pelangi Cepat</button>
+        <button type="button" class="rgb-animation-btn">Ombak Emas</button>
+        <button type="button" class="rgb-animation-btn">Diam Elegan</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const viewLib = document.querySelector('#view-library');
+    if (!viewLib) return;
+    const settings = document.getElementById('rgb-animation-settings');
+    viewLib.appendChild(settings);
+    const buttons = viewLib.querySelectorAll('.rgb-animation-btn');
+    buttons.forEach(btn=>{
+        btn.addEventListener('click',function(){
+            buttons.forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            const ev = new CustomEvent('rgbAnimationChange',{detail:{type:btn.textContent}});
+            document.dispatchEvent(ev);
+        });
+    });
+});
+</script>
+
+<div id="view-library">
+    <div id="led-indicator" class="led" title="Playback status"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const audio = document.getElementById('audio-el');
+    const led = document.getElementById('led-indicator');
+    if(!audio||!led){return;}
+    function setLed(state){
+        if(state){
+            led.classList.add('on');
+        }else{
+            led.classList.remove('on');
+        }
+    }
+    audio.addEventListener('play',function(){setLed(true);});
+    audio.addEventListener('pause',function(){setLed(false);});
+    audio.addEventListener('ended',function(){setLed(false);});
+    audio.addEventListener('error',function(){setLed(false);});
+    setLed(!audio.paused && !audio.ended);
+});
+</script>
 </body>
 </html>
