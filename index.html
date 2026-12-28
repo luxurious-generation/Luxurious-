@@ -2505,5 +2505,131 @@ document.addEventListener('DOMContentLoaded',()=>{
   remixBtn.addEventListener('click',()=>alert('Effect panel: Slowed+Reverb, Nightcore, Bass Boost'));
   lyricsBtn.addEventListener('click',()=>lyricsBtn.classList.toggle('active'));
 </script>
+
+<style>
+:root{
+  --bg:#09090B;
+  --accent:#E2C08D;
+  --text:#FFFFFF;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:sans-serif;
+}
+.now-playing{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:1rem;
+}
+.now-playing img{
+  width:54vw;
+  max-width:220px;
+  height:auto;
+  border-radius:8px;
+}
+.now-playing .title{
+  font-size:clamp(20px,4vw,22px);
+  margin-top:.5rem;
+}
+.now-playing .artist{
+  font-size:clamp(14px,3vw,14px);
+  opacity:.8;
+}
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:12px;
+  padding:1rem;
+}
+.card{
+  background:#1a1a1a;
+  border-radius:8px;
+  overflow:hidden;
+  position:relative;
+  padding:0.75rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:2px solid;
+  border-image:linear-gradient(45deg,var(--accent),#ff00ff,#00ffff) 1;
+  pointer-events:none;
+}
+.card img{
+  width:100%;
+  height:auto;
+  border-radius:4px;
+}
+.card .info{
+  text-align:center;
+  margin-top:.5rem;
+}
+.card .info .song{
+  font-size:clamp(13px,2.5vw,14px);
+  font-weight:600;
+}
+.card .info .artist{
+  font-size:clamp(13px,2.5vw,14px);
+  opacity:.7;
+}
+.card button{
+  margin-top:.5rem;
+  padding:.4rem .8rem;
+  font-size:clamp(13px,2.5vw,14px);
+  background:var(--accent);
+  border:none;
+  border-radius:4px;
+  color:#000;
+  cursor:pointer;
+}
+.small-label{
+  font-size:clamp(11.5px,2vw,12px);
+  opacity:.6;
+}
+</style>
+
+<div class="now-playing">
+  <img src="cover.jpg" alt="Album Cover">
+  <div class="title">Judul Lagu</div>
+  <div class="artist">Nama Artis</div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <img src="cover1.jpg" alt="Cover">
+    <div class="info">
+      <div class="song">Lagu 1</div>
+      <div class="artist">Artis 1</div>
+    </div>
+    <button>Play</button>
+    <div class="small-label">Label kecil</div>
+  </div>
+  <div class="card">
+    <img src="cover2.jpg" alt="Cover">
+    <div class="info">
+      <div class="song">Lagu 2</div>
+      <div class="artist">Artis 2</div>
+    </div>
+    <button>Play</button>
+    <div class="small-label">Label kecil</div>
+  </div>
+  <!-- Tambahkan kartu lain sesuai kebutuhan -->
+</div>
+
+<script>
+document.querySelectorAll('.card').forEach(card=>{
+  const hue=Math.floor(Math.random()*360);
+  card.style.setProperty('--border-hue',hue);
+  card.style.setProperty('--border-color',`hsl(${hue},70%,60%)`);
+  card.querySelector('::before');
+});
+</script>
 </body>
 </html>
