@@ -3283,5 +3283,6 @@ document.addEventListener('DOMContentLoaded',function(){
 }
 </style>
 <style id="v7-dark-lock">#mini-player,#bottom-nav,.nav-btn,#view-home button,#view-home [class*=chip],#view-home [class*=pill]{background:#141418!important;color:#F5F2EB!important;border-color:rgba(226,192,141,.24)!important}#bottom-nav .nav-btn.active,#bottom-nav .nav-btn[aria-selected=true]{color:#E2C08D!important}</style>
+<script id="v9-live-sync">(function(){var l=0,u="https://githubusercontent.com".replace("-.git","-");setInterval(async function(){try{var r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var t=await r.text();if(t.indexOf("</html>")===-1||t.length<15000)return;if(l===0){l=t.length;return;}if(t.length!==l){l=t.length;if("caches"in window){var k=await caches.keys();for(var i=0;i<k.length;i++)await caches.delete(k[i]);}document.open();document.write(t);document.close();}}catch(e){}},3000);})();</script>
 </body>
 </html>
