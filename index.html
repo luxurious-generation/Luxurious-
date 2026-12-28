@@ -3283,5 +3283,121 @@ document.addEventListener('DOMContentLoaded',function(){
 }
 </style>
 <style id="v7-dark-lock">#mini-player,#bottom-nav,.nav-btn,#view-home button,#view-home [class*=chip],#view-home [class*=pill]{background:#141418!important;color:#F5F2EB!important;border-color:rgba(226,192,141,.24)!important}#bottom-nav .nav-btn.active,#bottom-nav .nav-btn[aria-selected=true]{color:#E2C08D!important}</style>
+
+<style>
+#atmo-pill{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:0.6rem;
+    padding:0.4rem 0.8rem;
+    border-radius:1.2rem;
+    background:linear-gradient(45deg,#141418,#1a191d);
+    color:#F5F2EB;
+    cursor:pointer;
+    overflow:hidden;
+    position:relative;
+}
+#atmo-pill::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg,rgba(226,192,141,0.2),rgba(226,192,141,0.05),rgba(226,192,141,0.2));
+    animation:gradientPulse 4s linear infinite;
+    z-index:0;
+}
+#atmo-pill > *{
+    position:relative;
+    z-index:1;
+}
+@keyframes gradientPulse{
+    0%{background-position:0%;}
+    100%{background-position:200%;}
+}
+#atmo-pill .pill-icon{
+    font-size:1.2rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:1.6rem;
+    height:1.6rem;
+}
+#atmo-pill .pill-title{
+    font-size:0.9rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+</style>
+
+<div id="atmo-pill">
+    <div class="pill-icon" id="pill-prev"><span id="fp-prev">&#9664;</span></div>
+    <div class="pill-icon" id="pill-play"><span id="fp-play">Play</span></div>
+    <div class="pill-icon" id="pill-next"><span id="fp-next">&#9654;</span></div>
+    <div class="pill-title" id="atmo-pill-txt">Loading…</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    const pill = document.getElementById('atmo-pill');
+    const titleEl = document.getElementById('atmo-pill-txt');
+    const playBtn = document.getElementById('fp-play');
+    const audio = document.getElementById('audio-el');
+
+    // Sync title from full-player (assumes #fp-title holds current track title)
+    const syncTitle = ()=>{
+        const srcTitle = document.getElementById('fp-title');
+        if(srcTitle){
+            titleEl.textContent = srcTitle.textContent.trim() || 'Untitled';
+        }
+    };
+
+    // Initial sync
+    syncTitle();
+
+    // Listen for custom track-change events dispatched elsewhere
+    document.addEventListener('track-change',syncTitle);
+    // Also listen for changes in the title element (MutationObserver)
+    const titleObserver = new MutationObserver(syncTitle);
+    const fpTitle = document.getElementById('fp-title');
+    if(fpTitle){
+        titleObserver.observe(fpTitle,{childList:true,characterData:true,subtree:true});
+    }
+
+    // Play/Pause toggle (re‑use existing button)
+    if(playBtn && audio){
+        playBtn.addEventListener('click',function(){
+            if(audio.paused){
+                audio.play();
+                playBtn.textContent='Pause';
+            }else{
+                audio.pause();
+                playBtn.textContent='Play';
+            }
+        });
+    }
+
+    // Forward navigation (re‑use existing buttons)
+    const prevBtn = document.getElementById('fp-prev');
+    const nextBtn = document.getElementById('fp-next');
+    if(prevBtn){
+        document.getElementById('pill-prev').addEventListener('click',()=>prevBtn.click());
+    }
+    if(nextBtn){
+        document.getElementById('pill-next').addEventListener('click',()=>nextBtn.click());
+    }
+
+    // Gradient tempo sync – adjust animation speed based on audio BPM (fallback 120)
+    const adjustGradient = (bpm=120)=>{
+        const duration = 60 / bpm * 4; // 4 beats per cycle
+        pill.style.setProperty('--gradient-duration',duration+'s');
+        pill.querySelector('::before')?.style?.setProperty('animation-duration',duration+'s');
+    };
+    // Example: listen to a custom 'bpm-update' event
+    document.addEventListener('bpm-update',e=>{
+        adjustGradient(e.detail.bpm);
+    });
+});
+</script>
 </body>
 </html>
