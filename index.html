@@ -2362,5 +2362,95 @@ function kirimPesan(chatId, text) {
   }, true);
 })();
 </script>
+
+<style>
+#view-library audio {
+    preload: auto;
+}
+</style>
+
+<div id="full-stream-handler" style="display:none;"></div>
+
+<script>
+(function(){
+    const viewLib = document.getElementById('view-library');
+    if(!viewLib) return;
+    const audioEl = document.getElementById('audio-el') || viewLib.querySelector('audio');
+    if(!audioEl) return;
+    audioEl.setAttribute('preload','auto');
+
+    const durationElements = [
+        document.querySelector('#mini-player .duration'),
+        document.querySelector('#full-player .duration')
+    ].filter(Boolean);
+
+    async function fetchAudiusFullUrl(query){
+        const searchUrl = `https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&limit=1`;
+        const res = await fetch(searchUrl);
+        if(!res.ok) return null;
+        const data = await res.json();
+        if(!data || !data.data || !data.data.length) return null;
+        const trackId = data.data[0].id;
+        return `https://discoveryprovider.audius.co/v1/tracks/${trackId}/stream`;
+    }
+
+    async function fetchPipedFullUrl(query){
+        const searchUrl = `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&type=track&limit=1`;
+        const res = await fetch(searchUrl);
+        if(!res.ok) return null;
+        const data = await res.json();
+        if(!data || !data.results || !data.results.length) return null;
+        return data.results[0].url;
+    }
+
+    async function getFullStreamUrl(title, artist){
+        const query = `${title} ${artist}`;
+        let url = await fetchAudiusFullUrl(query);
+        if(url) return url;
+        url = await fetchPipedFullUrl(query);
+        return url;
+    }
+
+    function updateDurationDisplay(){
+        const dur = audioEl.duration;
+        if(isNaN(dur)) return;
+        const mins = Math.floor(dur/60);
+        const secs = Math.floor(dur%60).toString().padStart(2,'0');
+        const txt = `${mins}:${secs}`;
+        durationElements.forEach(el=>el.textContent=txt);
+    }
+
+    function replaceSource(fullUrl){
+        if(!fullUrl) return;
+        audioEl.src = fullUrl;
+        audioEl.load();
+        audioEl.play().catch(()=>{});
+    }
+
+    function handleTrackSelection(title, artist){
+        getFullStreamUrl(title, artist).then(fullUrl=>replaceSource(fullUrl));
+    }
+
+    const observer = new MutationObserver(muts=>{
+        muts.forEach(m=>{
+            const added = m.addedNodes;
+            added.forEach(node=>{
+                if(node.nodeType!==1) return;
+                const trackBtn = node.querySelector('[data-track-title]');
+                if(trackBtn){
+                    const title = trackBtn.getAttribute('data-track-title')||'';
+                    const artist = trackBtn.getAttribute('data-track-artist')||'';
+                    handleTrackSelection(title,artist);
+                }
+            });
+        });
+    });
+
+    observer.observe(viewLib,{childList:true,subtree:true});
+
+    audioEl.addEventListener('loadedmetadata',updateDurationDisplay);
+    audioEl.addEventListener('durationchange',updateDurationDisplay);
+})();
+</script>
 </body>
 </html>
