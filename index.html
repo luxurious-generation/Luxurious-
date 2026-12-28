@@ -2606,5 +2606,148 @@ function kirimPesan(chatId, text) {
   audioEl.addEventListener('durationchange', updateDurationDisplay);
 })();
 </script>
+
+<style>
+/* Aurora edge styling */
+#aurora-edge {
+    border: 7px solid transparent;
+    border-radius: 28px;
+    box-shadow: inset 0 0 24px rgba(155,93,229,0.55);
+    filter: blur(2px);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animation classes */
+#aurora-edge.anim-flow::before,
+#aurora-edge.anim-pulse::before,
+#aurora-edge.anim-neon::before,
+#aurora-edge.anim-rainbow::before,
+#aurora-edge.anim-goldwave::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+/* Smooth Flow */
+#aurora-edge.anim-flow::before {
+    background: linear-gradient(90deg, rgba(155,93,229,0) 0%, rgba(155,93,229,0.4) 50%, rgba(155,93,229,0) 100%);
+    animation: flow 3s linear infinite;
+}
+
+/* Pulse */
+#aurora-edge.anim-pulse::before {
+    background: rgba(155,93,229,0.4);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Neon Flash */
+#aurora-edge.anim-neon::before {
+    background: rgba(255,255,255,0.6);
+    animation: neon 0.8s steps(2, start) infinite;
+}
+
+/* Fast Rainbow */
+#aurora-edge.anim-rainbow::before {
+    background: linear-gradient(90deg, #ff0066, #ffcc00, #00ff99, #0066ff, #ff0066);
+    background-size: 400% 400%;
+    animation: rainbow 2s linear infinite;
+}
+
+/* Gold Wave */
+#aurora-edge.anim-goldwave::before {
+    background: linear-gradient(90deg, rgba(226,192,141,0) 0%, rgba(226,192,141,0.5) 50%, rgba(226,192,141,0) 100%);
+    animation: goldwave 3s linear infinite;
+}
+
+/* Static (no animation) */
+#aurora-edge.anim-static::before {
+    display: none;
+}
+
+/* Keyframes */
+@keyframes flow {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+@keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+}
+@keyframes neon {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+@keyframes rainbow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+@keyframes goldwave {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* LED animation control panel */
+#led-animation-section {
+    margin-top: 12px;
+    padding: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+}
+#led-animation-section h4 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    color: #E2C08D;
+}
+.led-animation-btn {
+    margin: 4px 4px 0 0;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    background: rgba(155,93,229,0.15);
+    color: #E2C08D;
+    border: 1px solid rgba(155,93,229,0.3);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+.led-animation-btn:hover {
+    background: rgba(155,93,229,0.25);
+}
+.led-animation-btn:active {
+    transform: scale(0.96);
+}
+</style>
+
+<!-- Insert this HTML inside the #view-library container, right after the Aurora RGB color settings -->
+<div id="led-animation-section">
+    <h4>✨ Jenis Animasi LED RGB</h4>
+    <button class="led-animation-btn" data-anim="flow">🌊 Mengalir Halus</button>
+    <button class="led-animation-btn" data-anim="pulse">💓 Bernapas (Pulse)</button>
+    <button class="led-animation-btn" data-anim="neon">⚡ Kilat Neon</button>
+    <button class="led-animation-btn" data-anim="rainbow">🌈 Pelangi Cepat</button>
+    <button class="led-animation-btn" data-anim="goldwave">🔥 Ombak Emas</button>
+    <button class="led-animation-btn" data-anim="static">🛑 Diam Elegan</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const edge = document.getElementById('aurora-edge');
+    const buttons = document.querySelectorAll('.led-animation-btn');
+
+    // Set default animation state
+    edge.classList.add('anim-static');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const anim = btn.getAttribute('data-anim');
+            // Remove any previous animation classes
+            edge.classList.remove('anim-flow', 'anim-pulse', 'anim-neon', 'anim-rainbow', 'anim-goldwave', 'anim-static');
+            // Add the selected animation class
+            edge.classList.add('anim-' + anim);
+        });
+    });
+});
+</script>
 </body>
 </html>
