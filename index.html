@@ -2847,5 +2847,32 @@ document.addEventListener('DOMContentLoaded',function(){
     setLed(!audio.paused && !audio.ended);
 });
 </script>
+
+<style>
+#clean-rgb-box,
+#aurora-edge,
+#rgb-led,
+.rgb-led,
+[data-rgb],
+[data-led],
+[class*="rgb"],
+[class*="RGB"]{
+    display:none !important;
+}
+</style>
+
+<script>
+(function(){
+    const ids = ['clean-rgb-box','aurora-edge','rgb-led'];
+    ids.forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.parentNode.removeChild(el);
+    });
+    var rgbElements = document.querySelectorAll('[class*="rgb"],[class*="RGB"],[data-rgb],[data-led]');
+    rgbElements.forEach(function(el){
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+})();
+</script>
 </body>
 </html>
