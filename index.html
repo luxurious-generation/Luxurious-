@@ -1769,5 +1769,217 @@ function kirimPesan(chatId, text) {
 }
 
 </script>
+
+<!-- Fitur Tambahan -->
+<!-- -------------- Bug‑Report Button (place inside <header class="topbar">) -------------- -->
+<button id="bugReportBtn" class="bug-report-btn" title="Lapor Bug">
+  <!-- simple bug‑icon (SVG) -->
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+    <path d="M20 8h-3.17a3 3 0 0 0-5.66 0H9a1 1 0 0 0 0 2h2.17a3 3 0 0 0 5.66 0H20a1 1 0 0 0 0-2zM12 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-5h-2.17a3 3 0 0 0-5.66 0H7a1 1 0 0 0 0 2h2.17a3 3 0 0 0 5.66 0H17a1 1 0 0 0 0-2z"/>
+  </svg>
+</button>
+
+<!-- -------------- Modal (hidden by default) -------------- -->
+<div id="bugReportModal" class="bug-report-modal hidden">
+  <div class="bug-report-modal-content">
+    <span class="bug-report-close" title="Tutup">&times;</span>
+    <h2>Lapor Bug</h2>
+    <form id="bugReportForm">
+      <label for="br-username">Nama Pengguna</label>
+      <input type="text" id="br-username" name="username" placeholder="contoh: Budi" required>
+
+      <label for="br-description">Deskripsi Masalah</label>
+      <textarea id="br-description" name="description" rows="4"
+                placeholder="Jelaskan masalah yang Anda temui…" required></textarea>
+
+      <button type="submit" class="br-submit">Kirim Laporan</button>
+    </form>
+  </div>
+</div>
+
+<!-- -------------- Toast container -------------- -->
+<div id="brToastContainer" class="br-toast-container"></div>
+
+<style>
+/* ---------- Colors ---------- */
+:root {
+  --obsidian-bg: #09090B;
+  --gold-accent: #E2C08D;
+  --gold-hover: #d1af7c;
+}
+
+/* ---------- Bug‑Report Button ---------- */
+.bug-report-btn {
+  background: var(--gold-accent);
+  border: none;
+  border-radius: 4px;
+  padding: 6px;
+  margin-left: 12px;
+  cursor: pointer;
+  color: var(--obsidian-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bug-report-btn:hover {
+  background: var(--gold-hover);
+}
+
+/* ---------- Modal ---------- */
+.bug-report-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(9,9,11,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.bug-report-modal.hidden { display: none; }
+
+.bug-report-modal-content {
+  background: var(--obsidian-bg);
+  color: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 420px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
+}
+.bug-report-modal-content h2 {
+  margin-top: 0;
+  color: var(--gold-accent);
+}
+.bug-report-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 24px;
+  cursor: pointer;
+  color: #aaa;
+}
+.bug-report-close:hover { color: #fff; }
+
+.bug-report-modal-content label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 500;
+}
+.bug-report-modal-content input,
+.bug-report-modal-content textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #111;
+  color: #fff;
+}
+.bug-report-modal-content input:focus,
+.bug-report-modal-content textarea:focus {
+  outline: none;
+  border-color: var(--gold-accent);
+}
+.br-submit {
+  margin-top: 16px;
+  width: 100%;
+  padding: 10px;
+  background: var(--gold-accent);
+  border: none;
+  border-radius: 4px;
+  color: var(--obsidian-bg);
+  font-weight: bold;
+  cursor: pointer;
+}
+.br-submit:hover { background: var(--gold-hover); }
+
+/* ---------- Toast ---------- */
+.br-toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1100;
+}
+.br-toast {
+  background: var(--gold-accent);
+  color: var(--obsidian-bg);
+  padding: 12px 20px;
+  margin-top: 8px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  animation: slideIn 0.3s ease-out, fadeOut 0.3s ease-out 2.7s forwards;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+</style>
+
+<script>
+(() => {
+  const btn = document.getElementById('bugReportBtn');
+  const modal = document.getElementById('bugReportModal');
+  const close = modal.querySelector('.bug-report-close');
+  const form = document.getElementById('bugReportForm');
+  const toastContainer = document.getElementById('brToastContainer');
+
+  // Open modal
+  btn.addEventListener('click', () => modal.classList.remove('hidden'));
+
+  // Close modal (X or click outside)
+  close.addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
+
+  // Helper: show toast
+  const showToast = (msg) => {
+    const toast = document.createElement('div');
+    toast.className = 'br-toast';
+    toast.textContent = msg;
+    toastContainer.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  };
+
+  // Submit handler
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = form.username.value.trim();
+    const description = form.description.value.trim();
+
+    const text = `🪲 *Laporan Bug*\n*Pengguna:* ${username}\n*Deskripsi:*\n${description}`;
+
+    const url = `https://api.telegram.org/bot8396605212:AAF97hS3wN00B3l-8gU4_xR2pQ1mK7vL9zQ/sendMessage`;
+    const payload = {
+      chat_id: 7362722203,
+      text,
+      parse_mode: 'Markdown'
+    };
+
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        showToast('✅ Laporan terkirim!');
+        modal.classList.add('hidden');
+        form.reset();
+      } else {
+        throw new Error(data.description || 'Telegram API error');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('❌ Gagal mengirim laporan');
+    }
+  });
+})();
+</script>
 </body>
 </html>
