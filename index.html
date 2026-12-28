@@ -1805,5 +1805,56 @@ function kirimPesan(chatId, text) {
     }
 })();
 </script>
+
+<!-- Fitur Tambahan -->
+<style>
+#aurora-frame{display:none!important}
+.glass,.quick-card,.viral-card,#mini-player{
+    border:1.5px solid var(--aurora-color,#E2C08D);
+    border-radius:8px;
+    box-shadow:0 0 8px var(--aurora-color,#E2C08D);
+    background:rgba(9,9,11,0.85);
+    color:#E2C08D;
+}
+#aurora-controls{
+    position:absolute;
+    top:55px;
+    right:10px;
+    z-index:1000;
+    font-family:inherit;
+}
+#aurora-controls select{
+    background:#09090B;
+    color:#E2C08D;
+    border:1px solid #E2C08D;
+    padding:4px 8px;
+    border-radius:4px;
+}
+</style>
+
+<div id="aurora-controls"><select id="aurora-mode-select"><option value="gold">Gold</option><option value="red">Red</option><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option></select></div>
+
+<script>
+(function(){
+    const colors={
+        gold:"#E2C08D",
+        red:"#FF4B4B",
+        green:"#4BFF4B",
+        blue:"#4B4BFF",
+        purple:"#B84BFF"
+    };
+    function applyAurora(color){
+        document.documentElement.style.setProperty('--aurora-color',color);
+    }
+    window.setAurora=function(mode){
+        const col=colors[mode]||colors.gold;
+        applyAurora(col);
+    };
+    const sel=document.getElementById('aurora-mode-select');
+    sel.addEventListener('change',e=>setAurora(e.target.value));
+    // initialize with gold
+    setAurora('gold');
+})();
+</script>
 </body>
 </html>
