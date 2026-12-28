@@ -1878,5 +1878,231 @@ function kirimPesan(chatId, text) {
   }
 })();
 </script>
+
+<style>
+/* Search capsule */
+#view-search .search-box {
+    display:flex;
+    align-items:center;
+    background:#09090B;
+    border:2px solid transparent;
+    border-radius:99px;
+    height:50px;
+    padding:0 12px;
+    transition:border-color .3s;
+    max-width:720px;
+    margin:auto;
+}
+#view-search .search-box:focus-within {
+    border-color:#E2C08D;
+}
+#view-search .search-box svg.search-icon {
+    width:24px;
+    height:24px;
+    fill:#E2C08D;
+    flex-shrink:0;
+}
+#view-search .search-box input {
+    flex:1;
+    border:none;
+    background:transparent;
+    color:#fff;
+    font-size:1rem;
+    margin:0 8px;
+    outline:none;
+}
+#view-search .search-box button.clear-btn {
+    background:none;
+    border:none;
+    color:#E2C08D;
+    font-size:1.2rem;
+    cursor:pointer;
+    padding:0;
+    line-height:1;
+}
+#view-search .search-box button.clear-btn:hover {
+    opacity:.8;
+}
+
+/* Keyword chips */
+#view-search .keyword-chips {
+    display:flex;
+    overflow-x:auto;
+    gap:8px;
+    padding:12px 0;
+    margin-top:12px;
+    scrollbar-width:none;
+}
+#view-search .keyword-chips::-webkit-scrollbar {
+    display:none;
+}
+#view-search .keyword-chips .chip {
+    flex:none;
+    background:rgba(226,192,141,0.15);
+    color:#E2C08D;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:0.9rem;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:background .2s;
+}
+#view-search .keyword-chips .chip:hover {
+    background:rgba(226,192,141,0.3);
+}
+
+/* Search result cards */
+#view-search .search-results {
+    display:grid;
+    gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    margin-top:24px;
+}
+#view-search .search-result-card {
+    background:#09090B;
+    border-radius:12px;
+    padding:12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.4);
+}
+#view-search .search-result-card img.cover {
+    width:48px;
+    height:48px;
+    border-radius:8px;
+    object-fit:cover;
+    flex-shrink:0;
+}
+#view-search .search-result-card .info {
+    flex:1;
+    overflow:hidden;
+}
+#view-search .search-result-card .info .title {
+    font-weight:600;
+    color:#fff;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+#view-search .search-result-card .info .artist {
+    font-size:0.85rem;
+    color:#aaa;
+}
+#view-search .search-result-card .actions {
+    display:flex;
+    gap:8px;
+    flex-shrink:0;
+}
+#view-search .search-result-card .actions button {
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:4px;
+    color:#E2C08D;
+    display:flex;
+    align-items:center;
+}
+#view-search .search-result-card .actions button:hover {
+    opacity:.8;
+}
+#view-search .search-result-card .actions svg {
+    width:20px;
+    height:20px;
+    fill:currentColor;
+}
+</style>
+
+<div id="custom-search-enhancement">
+    <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.471 6.471 0 001.48-5.34C15.07 5.59 12.28 3 9 3S2.93 5.59 2.93 8.39c0 2.8 2.79 5.39 6.07 5.39a6.5 6.5 0 004.34-1.48l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6.5 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="search-input" placeholder="Cari musik, artis, album...">
+        <button class="clear-btn" id="clear-search">✕</button>
+    </div>
+    <div class="keyword-chips">
+        <div class="chip">Pop Indonesia</div>
+        <div class="chip">DJ Viral TikTok</div>
+        <div class="chip">Galau Akustik</div>
+        <div class="chip">Global Hits</div>
+        <div class="chip">Lofi Chill</div>
+    </div>
+    <div class="search-results" id="search-results"></div>
+</div>
+
+<script>
+(function(){
+    const viewSearch = document.getElementById('view-search');
+    if(!viewSearch) return;
+    const container = document.getElementById('custom-search-enhancement');
+    viewSearch.prepend(container);
+
+    const input = container.querySelector('#search-input');
+    const clearBtn = container.querySelector('#clear-search');
+    const chips = container.querySelectorAll('.chip');
+    const resultsWrapper = container.querySelector('#search-results');
+
+    clearBtn.addEventListener('click',()=>{input.value='';input.dispatchEvent(new Event('input'));});
+
+    chips.forEach(chip=>{
+        chip.addEventListener('click',()=>{
+            input.value=chip.textContent;
+            input.dispatchEvent(new Event('input'));
+        });
+    });
+
+    // Dummy data generator – replace with real API call if available
+    function mockSearch(query){
+        const dummy = [
+            {title:'Lagu Cinta', artist:'Raisa', cover:'https://via.placeholder.com/48'},
+            {title:'TikTok Beat', artist:'DJ Nova', cover:'https://via.placeholder.com/48'},
+            {title:'Lofi Nights', artist:'Chillhop', cover:'https://via.placeholder.com/48'},
+            {title:'Pop Hits', artist:'Agnez Mo', cover:'https://via.placeholder.com/48'}
+        ];
+        return dummy.filter(item=>item.title.toLowerCase().includes(query.toLowerCase())||item.artist.toLowerCase().includes(query.toLowerCase()));
+    }
+
+    function renderResults(list){
+        resultsWrapper.innerHTML='';
+        list.forEach(item=>{
+            const card=document.createElement('div');
+            card.className='search-result-card';
+            card.innerHTML=`
+                <img class="cover" src="${item.cover}" alt="${item.title}">
+                <div class="info">
+                    <div class="title">${item.title}</div>
+                    <div class="artist">${item.artist}</div>
+                </div>
+                <div class="actions">
+                    <button class="play-btn" title="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+                    <button class="download-btn" title="Download"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.67v4h4V9h3.67L12 2z"/></svg></button>
+                </div>
+            `;
+            // Play button – trigger existing player if present
+            card.querySelector('.play-btn').addEventListener('click',()=>{ 
+                const ev=new CustomEvent('play-track',{detail:{title:item.title,artist:item.artist,src:''}});
+                document.dispatchEvent(ev);
+            });
+            // Download button – simple download of placeholder image
+            card.querySelector('.download-btn').addEventListener('click',()=>{
+                const a=document.createElement('a');
+                a.href=item.cover;
+                a.download=item.title+'.jpg';
+                a.click();
+            });
+            resultsWrapper.appendChild(card);
+        });
+    }
+
+    input.addEventListener('input',()=>{
+        const q=input.value.trim();
+        if(q){
+            const res=mockSearch(q);
+            renderResults(res);
+        }else{
+            resultsWrapper.innerHTML='';
+        }
+    });
+})();
+</script>
 </body>
 </html>
