@@ -2801,5 +2801,51 @@ document.addEventListener('DOMContentLoaded',function(){
     });
 });
 </script>
+
+<style>
+#view-library{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:8px;
+}
+.led{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#555;
+    box-shadow:0 0 4px #000;
+    transition:background 0.3s,box-shadow 0.3s;
+}
+.led.on{
+    background:#0f0;
+    box-shadow:0 0 6px #0f0;
+}
+</style>
+
+<div id="view-library">
+    <div id="led-indicator" class="led" title="Playback status"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    var audio=document.getElementById('audio-el');
+    var led=document.getElementById('led-indicator');
+    if(!audio||!led){return;}
+    function setLed(state){
+        if(state){
+            led.classList.add('on');
+        }else{
+            led.classList.remove('on');
+        }
+    }
+    audio.addEventListener('play',function(){setLed(true);});
+    audio.addEventListener('pause',function(){setLed(false);});
+    audio.addEventListener('ended',function(){setLed(false);});
+    audio.addEventListener('error',function(){setLed(false);});
+    // Initialize based on current state
+    setLed(!audio.paused && !audio.ended);
+});
+</script>
 </body>
 </html>
