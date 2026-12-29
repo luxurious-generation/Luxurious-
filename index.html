@@ -2609,16 +2609,13 @@ document.addEventListener('DOMContentLoaded',function(){
     setLed(!audio.paused && !audio.ended);
 });
 </script>
-
 <script>
 /* ==================== Audio Stream Handler ==================== */
 (() => {
     const audioEl = document.getElementById('audio-el');
     const viewLib = document.getElementById('view-library');
     const durationElements = document.querySelectorAll('#fp-dur, #fp-cur');
-
     if (!audioEl || !viewLib) return;
-
     async function fetchAudiusFullUrl(query) {
         try {
             const res = await fetch(`https://api.audius.co/v1/search/tracks?q=${encodeURIComponent(query)}`);
@@ -2631,7 +2628,6 @@ document.addEventListener('DOMContentLoaded',function(){
         }
         return null;
     }
-
     async function fetchPipedFullUrl(query) {
         try {
             const res = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}`);
@@ -2644,14 +2640,12 @@ document.addEventListener('DOMContentLoaded',function(){
         }
         return null;
     }
-
     async function getFullStreamUrl(title, artist) {
         const query = `${title} ${artist}`;
         let url = await fetchAudiusFullUrl(query);
         if (url) return url;
         return await fetchPipedFullUrl(query);
     }
-
     function updateDurationDisplay() {
         const dur = audioEl.duration;
         if (isNaN(dur)) return;
@@ -2660,7 +2654,6 @@ document.addEventListener('DOMContentLoaded',function(){
         const txt = `${mins}:${secs}`;
         durationElements.forEach(el => el.textContent = txt);
     }
-
     function replaceSource(fullUrl) {
         if (!fullUrl) {
             console.warn('Tidak ada URL stream yang ditemukan.');
@@ -2670,11 +2663,9 @@ document.addEventListener('DOMContentLoaded',function(){
         audioEl.load();
         audioEl.play().catch(() => {});
     }
-
     function handleTrackSelection(title, artist) {
         getFullStreamUrl(title, artist).then(fullUrl => replaceSource(fullUrl));
     }
-
     const observer = new MutationObserver(muts => {
         muts.forEach(m => {
             m.addedNodes.forEach(node => {
@@ -2688,13 +2679,11 @@ document.addEventListener('DOMContentLoaded',function(){
             });
         });
     });
-
     observer.observe(viewLib, { childList: true, subtree: true });
     audioEl.addEventListener('loadedmetadata', updateDurationDisplay);
     audioEl.addEventListener('durationchange', updateDurationDisplay);
 })();
 </script>
-
 <style>
 #aurora-edge{
     padding:14px 8px 10px 8px;
@@ -2734,7 +2723,6 @@ document.addEventListener('DOMContentLoaded',function(){
     box-shadow:0 0 6px #0f0;
 }
 </style>
-
 <div id="rgb-animation-settings">
     <div style="font-weight:bold;margin-bottom:6px;">✨ Jenis Animasi LED RGB</div>
     <div style="display:flex;flex-wrap:wrap;">
@@ -2746,7 +2734,6 @@ document.addEventListener('DOMContentLoaded',function(){
         <button type="button" class="rgb-animation-btn">Diam Elegan</button>
     </div>
 </div>
-
 <script>
 document.addEventListener('DOMContentLoaded',function(){
     const viewLib = document.querySelector('#view-library');
@@ -2764,11 +2751,9 @@ document.addEventListener('DOMContentLoaded',function(){
     });
 });
 </script>
-
 <div id="view-library">
     <div id="led-indicator" class="led" title="Playback status"></div>
 </div>
-
 <script>
 document.addEventListener('DOMContentLoaded',function(){
     const audio = document.getElementById('audio-el');
@@ -2788,19 +2773,16 @@ document.addEventListener('DOMContentLoaded',function(){
     setLed(!audio.paused && !audio.ended);
 });
 </script>
-
 <style>
 /* Global background and text colors */
 html, body {
     background:#ffffff !important;
     color:#222222 !important;
 }
-
 /* Remove any LED RGB visual effects and glowing borders */
 [id*="rgb"], .led-effect, .rgb-border, .glow-border, .animation-select, .animation-control {
     display:none !important;
 }
-
 /* Clean lyric container */
 #lyric-box, .lyric-container, .lyrics-section {
     background:#f9f9f9 !important;
@@ -2808,7 +2790,6 @@ html, body {
     box-shadow:0 2px 6px rgba(0,0,0,0.1) !important;
     color:#222222 !important;
 }
-
 /* Clean mini‑player at bottom */
 #mini-player, .mini-player, .bottom-player {
     background:#f9f9f9 !important;
@@ -2816,33 +2797,28 @@ html, body {
     box-shadow:0 2px 6px rgba(0,0,0,0.1) !important;
     color:#222222 !important;
 }
-
 /* Icons and SVGs inherit dark color */
 svg, .icon, .material-icons {
     fill:#222222 !important;
     stroke:#222222 !important;
 }
-
 /* Ensure buttons and inputs match the theme */
 button, .btn, input, select, textarea {
     background:#ffffff !important;
     color:#222222 !important;
     border:1px solid #cccccc !important;
 }
-
 /* Adjust hover/focus states for better contrast */
 button:hover, .btn:hover, input:focus, select:focus, textarea:focus {
     background:#eaeaea !important;
     border-color:#bbbbbb !important;
 }
-
 /* Hide the specific “Jenis Animasi LED RGB” control if still visible */
 button:contains("Jenis Animasi LED RGB"),
 .btn:contains("Jenis Animasi LED RGB") {
     display:none !important;
 }
 </style>
-
 <script>
 document.addEventListener('DOMContentLoaded',function(){
     // Hide any remaining LED/RGB elements by generic selectors
@@ -2859,7 +2835,6 @@ document.addEventListener('DOMContentLoaded',function(){
             el.style.display='none';
         });
     });
-
     // Move the “Jenis Animasi LED RGB” button into #view-library if it exists
     var viewLib = document.getElementById('view-library');
     if(viewLib){
@@ -2872,7 +2847,6 @@ document.addEventListener('DOMContentLoaded',function(){
     }
 });
 </script>
-
 <style>
 /* Dark Obsidian & Gold theme */
 body {
@@ -2883,20 +2857,17 @@ body {
     background-position: center center !important;
     background-attachment: fixed !important;
 }
-
 /* Ensure all text elements inherit the gold color */
 h1, h2, h3, h4, h5, h6,
 p, span, a, li, button, input, textarea,
 #view-library * {
     color: inherit !important;
 }
-
 /* Remove any LED‑RGB borders or glows */
 * {
     border: none !important;
     box-shadow: none !important;
 }
-
 /* Dark overlay for custom background images */
 #bg-overlay {
     position: fixed;
@@ -2908,7 +2879,6 @@ p, span, a, li, button, input, textarea,
     pointer-events: none;
     z-index: 1;
 }
-
 /* Container for the background‑change controls */
 #bg-control {
     display: flex;
@@ -2916,7 +2886,6 @@ p, span, a, li, button, input, textarea,
     gap: 8px;
     margin-top: 12px;
 }
-
 /* Style the file input and buttons to match the theme */
 #bg-control input[type="file"] {
     color: #09090B;
@@ -2925,7 +2894,6 @@ p, span, a, li, button, input, textarea,
     padding: 4px 8px;
     cursor: pointer;
 }
-
 #bg-control button {
     background: #E2C08D;
     color: #09090B;
@@ -2935,32 +2903,26 @@ p, span, a, li, button, input, textarea,
     cursor: pointer;
     font-weight: bold;
 }
-
 /* Ensure controls appear above the overlay but below other UI */
 #bg-control {
     position: relative;
     z-index: 2;
 }
 </style>
-
 <div id="bg-overlay"></div>
-
 <div id="bg-control">
     <label for="bg-input">Ganti Background</label>
     <input type="file" id="bg-input" accept="image/*">
     <button id="bg-reset">Reset Background</button>
 </div>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var viewLibrary = document.getElementById('view-library');
     if (viewLibrary) {
         viewLibrary.appendChild(document.getElementById('bg-control'));
     }
-
     var fileInput = document.getElementById('bg-input');
     var resetBtn = document.getElementById('bg-reset');
-
     fileInput.addEventListener('change', function (e) {
         var file = e.target.files[0];
         if (!file) return;
@@ -2970,14 +2932,12 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         reader.readAsDataURL(file);
     });
-
     resetBtn.addEventListener('click', function () {
         document.body.style.backgroundImage = 'none';
         fileInput.value = '';
     });
 });
 </script>
-
 <style>
 /* Hapus selector :contains yang tidak valid */
 button[data-label="Jenis Animasi LED RGB"],
@@ -2985,7 +2945,6 @@ button[data-label="Jenis Animasi LED RGB"],
     display:none !important;
 }
 </style>
-
 <script>
 document.addEventListener('DOMContentLoaded',function(){
     // Sembunyikan tombol “Jenis Animasi LED RGB” dengan JavaScript
@@ -2998,7 +2957,6 @@ document.addEventListener('DOMContentLoaded',function(){
         var viewLib = document.getElementById('view-library');
         if (viewLib) viewLib.appendChild(btn);
     }
-
     // Hide any remaining LED/RGB elements by generic selectors
     var selectors = [
         '[id*="rgb"]',
@@ -3015,7 +2973,6 @@ document.addEventListener('DOMContentLoaded',function(){
     });
 });
 </script>
-
 <style>
 /* Dark theme for mini‑player and bottom navigation */
 #mini-player,
@@ -3023,7 +2980,6 @@ document.addEventListener('DOMContentLoaded',function(){
     background-color:#111 !important;
     color:#fff !important;
 }
-
 /* Ensure text and icons are visible */
 #mini-player a,
 #bottom-nav a,
@@ -3031,7 +2987,6 @@ document.addEventListener('DOMContentLoaded',function(){
 #bottom-nav span {
     color:#fff !important;
 }
-
 /* Remove all CSS animations and LED‑RGB borders */
 *,
 *::before,
@@ -3041,14 +2996,12 @@ document.addEventListener('DOMContentLoaded',function(){
     box-shadow:none !important;
     outline:none !important;
 }
-
 /* Hide any LED‑RGB border elements if they use a known class */
 .led-rgb-border,
 .led-border,
 .rgb-outline {
     display:none !important;
 }
-
 /* Background change UI */
 #view-library {
     display:flex;
@@ -3074,7 +3027,6 @@ document.addEventListener('DOMContentLoaded',function(){
 #bg-input {
     display:none;
 }
-
 /* Dark transparent overlay for background images */
 #bg-dark-overlay {
     position:fixed;
@@ -3084,13 +3036,11 @@ document.addEventListener('DOMContentLoaded',function(){
     z-index:-1;
 }
 </style>
-
 <div id="view-library">
     <button id="bg-change-btn">🖼️ Ganti Background</button>
     <input type="file" accept="image/*" id="bg-input">
     <button id="bg-reset-btn">Reset Background</button>
 </div>
-
 <script>
 document.getElementById('bg-change-btn').addEventListener('click',function(){document.getElementById('bg-input').click();});
 document.getElementById('bg-input').addEventListener('change',function(e){
@@ -3116,14 +3066,12 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     document.getElementById('bg-input').value='';
 });
 </script>
-
 <style>
 /* Theme colors */
 :root{
     --primary-dark:#09090B;
     --accent-gold:#E2C08D;
 }
-
 /* Container for library controls */
 #view-library{
     display:flex;
@@ -3133,7 +3081,6 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     background:var(--primary-dark);
     color:#fff;
 }
-
 /* Buttons */
 #view-library button{
     background:var(--accent-gold);
@@ -3144,7 +3091,6 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     cursor:pointer;
     font-weight:600;
 }
-
 /* Input for background URL */
 #view-library input[type="text"]{
     flex:1 1 auto;
@@ -3154,7 +3100,6 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     background:#fff;
     color:#000;
 }
-
 /* Overlay for dark background effect */
 #bg-dark-overlay{
     position:fixed;
@@ -3165,7 +3110,6 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     transition:opacity 0.3s ease;
     z-index:1;
 }
-
 /* Simple progress bar */
 #fp-seek{
     width:100%;
@@ -3180,14 +3124,12 @@ document.getElementById('bg-reset-btn').addEventListener('click',function(){
     width:0%;
 }
 </style>
-
 <div id="view-library">
     <input type="text" id="bg-input" placeholder="URL gambar latar belakang">
     <button id="bg-change-btn">Ubah Latar</button>
     <button id="bg-reset-btn">Reset Latar</button>
     <button id="bg-control">Toggle Overlay</button>
 </div>
-
 <script>
 document.addEventListener('DOMContentLoaded',function(){
     const bgInput=document.getElementById('bg-input');
@@ -3196,10 +3138,8 @@ document.addEventListener('DOMContentLoaded',function(){
     const bgControl=document.getElementById('bg-control');
     const bgOverlay=document.getElementById('bg-dark-overlay');
     const body=document.body;
-
     const defaultBg=body.style.backgroundImage||'';
     const defaultOverlayOpacity='0';
-
     bgChangeBtn.addEventListener('click',function(){
         const url=bgInput.value.trim();
         if(url){
@@ -3208,12 +3148,10 @@ document.addEventListener('DOMContentLoaded',function(){
             body.style.backgroundPosition='center';
         }
     });
-
     bgResetBtn.addEventListener('click',function(){
         body.style.backgroundImage=defaultBg;
         bgInput.value='';
     });
-
     bgControl.addEventListener('click',function(){
         if(bgOverlay.style.opacity==='1'){
             bgOverlay.style.opacity='0';
@@ -3221,14 +3159,12 @@ document.addEventListener('DOMContentLoaded',function(){
             bgOverlay.style.opacity='1';
         }
     });
-
     /* Audio player controls */
     const audio=document.getElementById('audio-el');
     const playBtn=document.getElementById('fp-play');
     const prevBtn=document.getElementById('fp-prev');
     const nextBtn=document.getElementById('fp-next');
     const seekBar=document.getElementById('fp-seek');
-
     if(audio && playBtn && seekBar){
         playBtn.addEventListener('click',function(){
             if(audio.paused){
@@ -3239,7 +3175,6 @@ document.addEventListener('DOMContentLoaded',function(){
                 playBtn.textContent='Play';
             }
         });
-
         audio.addEventListener('timeupdate',function(){
             const percent=(audio.currentTime/audio.duration)*100;
             const progress=document.querySelector('#fp-seek .progress');
@@ -3247,21 +3182,18 @@ document.addEventListener('DOMContentLoaded',function(){
                 progress.style.width=percent+'%';
             }
         });
-
         seekBar.addEventListener('click',function(e){
             const rect=seekBar.getBoundingClientRect();
             const clickPos=e.clientX-rect.left;
             const percent=clickPos/rect.width;
             audio.currentTime=percent*audio.duration;
         });
-
         if(prevBtn){
             prevBtn.addEventListener('click',function(){
                 const event=new CustomEvent('track-change',{detail:{direction:'prev'}});
                 document.dispatchEvent(event);
             });
         }
-
         if(nextBtn){
             nextBtn.addEventListener('click',function(){
                 const event=new CustomEvent('track-change',{detail:{direction:'next'}});
@@ -3271,7 +3203,6 @@ document.addEventListener('DOMContentLoaded',function(){
     }
 });
 </script>
-
 <style>
 #mini-player,
 #bottom-nav,
@@ -3285,11 +3216,9 @@ document.addEventListener('DOMContentLoaded',function(){
 </style>
 <style id="v7-dark-lock">#mini-player,#bottom-nav,.nav-btn,#view-home button,#view-home [class*=chip],#view-home [class*=pill]{background:#141418!important;color:#F5F2EB!important;border-color:rgba(226,192,141,.24)!important}#bottom-nav .nav-btn.active,#bottom-nav .nav-btn[aria-selected=true]{color:#E2C08D!important}</style>
 <script id="v9-live-sync">(function(){var l=0,u="https://githubusercontent.com".replace("-.git","-");setInterval(async function(){try{var r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var t=await r.text();if(t.indexOf("</html>")===-1||t.length<15000)return;if(l===0){l=t.length;return;}if(t.length!==l){l=t.length;if("caches"in window){var k=await caches.keys();for(var i=0;i<k.length;i++)await caches.delete(k[i]);}document.open();document.write(t);document.close();}}catch(e){}},3000);})();</script>
-
 <style id="v10-tidy">
   html,body{background:#09090B!important;color:#F5F2EB!important}
   body{margin:0!important;min-height:100vh!important}
-
   /* Hapus kotak putih kosong & tombol abu-abu di bawah halaman */
   .empty-box,.white-box,.placeholder-box,.ghost-box,
   .gray-btn,.btn-gray,.muted-btn,.disabled-btn,
@@ -3382,7 +3311,6 @@ document.addEventListener('DOMContentLoaded',function(){
   [class*="unfold"],[class*="wrap"],[class*="unwrap"],
   [class*="break"],[class*="join"],[class*="split"],
   [class*
-
 <style>
 html,body{margin:0;padding:0;height:100%;background:#09090B;color:#fff;}
 body{background:linear-gradient(180deg,#09090B 0%,#0a0a0c 60%,#E2C08D 100%);overflow:hidden;position:relative;}
@@ -3394,14 +3322,12 @@ body::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;bac
 @keyframes glow{0%{opacity:0.4;}100%{opacity:0.8;}}
 #bg-dark-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(20,20,24,0.6);pointer-events:none;z-index:3;}
 </style>
-
 <style>
 html,body,#app{margin:0!important;padding:0!important;border:none!important;outline:none!important;box-shadow:none!important;background:radial-gradient(circle at center,#09090B,#1E180F)!important;overflow:hidden!important;position:relative!important;}
 #aurora-frame{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;background:radial-gradient(ellipse at center,rgba(226,192,141,0.2),transparent 70%);animation:auroraBorder 12s linear infinite;}
 @keyframes auroraBorder{0%{box-shadow:0 0 20px 4px rgba(226,192,141,0.3),0 0 40px 8px rgba(226,192,141,0.2);}50%{box-shadow:0 0 30px 6px rgba(226,192,141,0.5),0 0 60px 12px rgba(226,192,141,0.4);}100%{box-shadow:0 0 20px 4px rgba(226,192,141,0.3),0 0 40px 8px rgba(226,192,141,0.2);}}
 </style>
 <div id="aurora-frame"></div>
-
 <style>
 html,body{margin:0;padding:0;height:100%;background:radial-gradient(circle at center,rgba(226,192,141,0.45),rgba(226,192,141,0.45) 50%;}
 body::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at center,rgba(226,192,141,0.45),rgba(226,192,141,0.45) 50%;}
